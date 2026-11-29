@@ -47,6 +47,18 @@ const albumMeta = {
 
 const songs = [
     {
+        "id": 54,
+         "order": 6,
+        "title": "Школа жизни",
+        "artist": "MaDen",
+        "release": "2026-11-29",
+        "album": "Его невидимые качества",
+        "available": true,
+        "audio": "songs/Школа жизни.mp3",
+        "cover": "covers/Качества.png",
+        "lyrics": "\n    Здесь будет текст песни \"Школа жизни\"\n"
+    },
+    {
         "id": 53,
          "order": 2,
         "title": "Вместе навсегда ремикс",
