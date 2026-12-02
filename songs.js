@@ -46,6 +46,18 @@ const albumMeta = {
 };
 
 const songs = [
+     {
+        "id": 55,
+         "order": 7,
+        "title": "Когда нам будет миллионы лет",
+        "artist": "MaDen",
+        "release": "2026-12-02",
+        "album": "Его невидимые качества",
+        "available": true,
+        "audio": "songs/Когда нам будет миллионы лет.mp3",
+        "cover": "covers/Качества.png",
+        "lyrics": "\n    Здесь будет текст песни \"Когда нам будет миллионы лет\"\n"
+    },
     {
         "id": 54,
          "order": 6,
