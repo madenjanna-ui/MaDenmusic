@@ -47,6 +47,18 @@ const albumMeta = {
 
 const songs = [
      {
+        "id": 56,
+         "order": 8,
+        "title": "Что ты спросишь у Творца?",
+        "artist": "MaDen",
+        "release": "2026-12-14",
+        "album": "Его невидимые качества",
+        "available": true,
+        "audio": "songs/Что ты спросишь у Творца.mp3",
+        "cover": "covers/Качества.png",
+        "lyrics": "\n    Здесь будет текст песни \"Что ты спросишь у Творца?\"\n"
+    },
+     {
         "id": 55,
          "order": 7,
         "title": "Когда нам будет миллионы лет",
