@@ -209,7 +209,6 @@ let shuffleBag = [];
 let shuffleHistory = [];
 let shuffleCursor = -1;
 let mediaPositionUpdatedAt = 0;
-const lyricsCache = new Map();
 
 function getFavorites(){
     try{
@@ -799,24 +798,9 @@ function setupMediaSession(){
 
 async function loadLyrics(song){
     if(!song) return "Текст песни скоро появится";
-    if(lyricsCache.has(song.id)) return lyricsCache.get(song.id);
-
-    try{
-        const path = new URL(`lyrics/${encodeURIComponent(String(song.id))}.txt`, document.baseURI);
-        const response = await fetch(path, {cache: "no-cache"});
-        if(!response.ok) throw new Error(`Lyrics ${response.status}`);
-        const text = (await response.text()).replace(/^\uFEFF/, "").trim();
-        if(text){
-            lyricsCache.set(song.id, text);
-            return text;
-        }
-    }catch{
-        // При локальном file:// или отсутствии файла используем текст из songs.js.
-    }
-
-    const fallback = String(song.lyrics || "").trim() || "Текст песни скоро появится";
-    lyricsCache.set(song.id, fallback);
-    return fallback;
+    const text = typeof lyrics !== "undefined" && typeof lyrics[song.id] === "string"
+        ? lyrics[song.id].trim() : "";
+    return text || "Текст песни скоро появится";
 }
 
 async function openLyricsView(){
