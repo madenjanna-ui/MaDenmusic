@@ -829,6 +829,7 @@ async function openSong(index, autoPlay = false, queue = null){
     }
 
     currentSong = index;
+    window.MaDenStats?.newTrack();
     audio.pause();
     setMiniPlaying(false);
 
@@ -997,6 +998,7 @@ audio.addEventListener("play", () => {
 });
 
 audio.addEventListener("playing", () => {
+    window.MaDenStats?.played(songs[currentSong]);
     setMiniPlaying(true);
     updateMediaPlaybackState("playing");
 });

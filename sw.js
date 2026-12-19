@@ -1,10 +1,10 @@
 "use strict";
 // Change BUILD whenever any shell file changes. Paths are relative to this Pages project.
-const BUILD = "2.8-lyrics-20261219";
+const BUILD = "2.8-listeners-20261219";
 const PREFIX = "madenmusic:" + encodeURIComponent(self.registration.scope) + ":";
 const SHELL = PREFIX + "shell:" + BUILD;
 const MEDIA = PREFIX + "assets:v1";
-const CORE = ["index.html", "style.css", "app.js", "songs.js", "lyrics.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+const CORE = ["index.html", "style.css", "app.js", "songs.js", "lyrics.js", "stats.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 const absolute = path => new URL(path, self.registration.scope).href;
 const coreURLs = new Set(CORE.map(absolute));
 self.addEventListener("install", event => {

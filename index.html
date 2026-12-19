@@ -147,6 +147,7 @@ try{
     <h2 id="aboutTitle">MaDenMusic <span class="about-version">2.8</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
+    <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя и настройки статистики</button></section>
     <section class="about-section"><h3>О MaDen</h3><p>Я пишу стихи и музыку, а сами песни создаю с помощью искусственного интеллекта. Я сам ищу звучание, составляю промты, экспериментирую и корректирую их снова и снова — пока музыка действительно не начнёт радовать слух.</p><p>Но для меня главное — не технология, а то, что можно передать через музыку: мысли о любви и мечтах, чувства и моменты, которые хочется сохранить.</p><p>Я люблю красивую музыку — ту, которая трогает сердце, поднимает настроение и делает жизнь немного ярче.</p><p>MaDenMusic — это мои мысли, чувства и мечты, превращённые в песни.</p></section>
    <section class="telegram-card" aria-labelledby="telegramTitle">
 
@@ -182,7 +183,19 @@ try{
     <details class="about-section about-install"><summary>Установить на экран «Домой»</summary><ol><li>Откройте MaDenMusic в Safari на iPhone.</li><li>Нажмите «Поделиться». В некоторых версиях Safari эта кнопка находится в меню страницы.</li><li>Выберите «На экран „Домой“». Если пункта нет, найдите его через «Править действия».</li><li>Если доступен переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</li></ol><p>Запускайте MaDenMusic с появившегося значка. Для загрузки музыки нужен интернет.</p><a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer">Инструкция Apple ↗</a></details>
     <div class="about-update"><button id="aboutRefresh" type="button">↻ Обновить MaDenMusic</button><p id="aboutRefreshStatus" role="status">Проверит новую версию и перезапустит приложение. Воспроизведение остановится, любимые песни сохранятся.</p></div>
 </dialog>
+<dialog id="listenerDialog" class="listener-dialog" aria-labelledby="listenerTitle">
+    <div class="listener-heading"><span class="listener-mark" aria-hidden="true">♪</span><button id="listenerClose" type="button" class="listener-close" aria-label="Закрыть" hidden>×</button></div>
+    <h2 id="listenerTitle">Добро пожаловать в MaDenMusic</h2>
+    <form id="listenerForm">
+        <label for="listenerName">Как тебя зовут?</label>
+        <input id="listenerName" name="name" type="text" maxlength="48" required autocomplete="given-name" placeholder="Имя или псевдоним">
+        <p class="listener-notice">Имя запомнится на этом устройстве. Если согласишься делиться статистикой, имя, случайный ID устройства, время посещений и названия запущенных песен будут передаваться владельцу MaDenMusic в Google Таблицу.</p>
+        <p class="listener-notice">Это необязательно. Ты можешь изменить выбор в разделе «О MaDenMusic» в любое время. Отключение останавливает новые записи, но не удаляет ранее отправленные данные.</p>
+        <label class="listener-consent"><input id="listenerConsent" type="checkbox"> <span>Я согласен делиться статистикой посещений и прослушиваний</span></label>
+        <button type="submit" class="listener-primary" id="listenerSubmit">Войти</button>
+    </form>
+</dialog>
 <audio id="audio" preload="metadata" playsinline></audio>
-<script src="songs.js"></script><script src="lyrics.js"></script><script src="app.js"></script>
+<script src="songs.js"></script><script src="lyrics.js"></script><script src="app.js"></script><script src="stats.js"></script>
 </body>
 </html>
