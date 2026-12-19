@@ -1237,3 +1237,11 @@ main{
 .listener-dialog :focus-visible,.listener-secondary:focus-visible{outline:2px solid var(--purple,#b68aec);outline-offset:3px}
 [data-theme="mist"] .listener-dialog::backdrop{background:rgba(52,40,65,.45)}
 @media(max-width:400px){.listener-dialog{padding:21px}}
+
+/* Keep touch scrolling vertical and contain the oversized blurred artwork. */
+html,body{overscroll-behavior-x:none}
+html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
+.player,.lyrics-view{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+.player-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;pointer-events:none}
+.player-inner{min-width:0;max-width:100%}
+.lyrics-view-card pre{overflow-wrap:anywhere}
