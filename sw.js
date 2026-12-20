@@ -1,6 +1,6 @@
 "use strict";
 // Change BUILD whenever any shell file changes. Paths are relative to this Pages project.
-const BUILD = "2.10-simple-login-20261220";
+const BUILD = "2.11-md-music-20261220";
 const PREFIX = "madenmusic:" + encodeURIComponent(self.registration.scope) + ":";
 const SHELL = PREFIX + "shell:" + BUILD;
 const MEDIA = PREFIX + "assets:v1";

@@ -1,4 +1,4 @@
-// MaDenMusic 2.8 — каталог и окно о проекте
+// MD·music 2.8 — каталог и окно о проекте
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +84,7 @@ function waitForWorker(worker, target){
     });
 }
 registerMaDenWorker().catch(() => {
-    $("aboutRefreshStatus").textContent = "Не удалось подготовить офлайн-запуск. Нажмите «Обновить MaDenMusic», когда появится интернет.";
+    $("aboutRefreshStatus").textContent = "Не удалось подготовить офлайн-запуск. Нажмите «Обновить MD·music», когда появится интернет.";
 });
 $("aboutRefresh").addEventListener("click", async () => {
     const button = $("aboutRefresh");
@@ -114,7 +114,7 @@ $("aboutRefresh").addEventListener("click", async () => {
         window.location.reload();
     }catch(error){
         status.textContent = "Не удалось обновить приложение. Текущая версия и любимые песни сохранены. Попробуйте ещё раз при стабильном интернете.";
-        console.warn("MaDenMusic update:", error);
+        console.warn("MD·music update:", error);
     }finally{
         button.disabled = false;
     }
@@ -707,9 +707,9 @@ function updateMediaMetadata(song){
         }] : [];
 
         navigator.mediaSession.metadata = new MediaMetadata({
-            title: song.title || "MaDenMusic",
+            title: song.title || "MD·music",
             artist: song.artist || "MaDen",
-            album: song.album || "MaDenMusic",
+            album: song.album || "MD·music",
             artwork
         });
     }catch(error){

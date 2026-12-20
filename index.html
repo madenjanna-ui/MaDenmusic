@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070611">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MaDenMusic">
+<meta name="apple-mobile-web-app-title" content="MD·music">
 <script>
 // Apply the saved palette before the first paint.
 try{
@@ -20,7 +20,7 @@ try{
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Точечные дополнения MaDenMusic 2.7. Основной дизайн остаётся в style.css. */
+/* Точечные дополнения MD·music 2.7. Основной дизайн остаётся в style.css. */
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .section-play-button,.album-play-button{display:inline-flex;align-items:center;justify-content:center;gap:.58rem;border:1px solid rgba(255,255,255,.18);color:#fff;background:linear-gradient(135deg,rgba(164,93,255,.96),rgba(92,54,214,.96));box-shadow:0 10px 28px rgba(100,54,214,.32),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .section-play-button{width:46px;height:46px;padding:0;border-radius:50%}
@@ -41,15 +41,15 @@ try{
 .lumeya-word.is-open{border-color:rgba(190,145,255,.38);background:linear-gradient(135deg,rgba(132,79,211,.18),rgba(255,255,255,.055))}
 @media (prefers-reduced-motion:reduce){.section-play-button,.album-play-button,.lumeya-word small{transition:none}.mini-equalizer span{animation:none}.mini-equalizer.is-playing span:nth-child(odd){transform:scaleY(.78)}}
 </style>
-<title>MaDenMusic</title>
+<title>MD·music</title>
 </head>
 <body>
 <div class="background"></div>
 <header class="site-header">
     <div class="header-inner">
         <div class="brand-row">
-            <h1>MaDenMusic</h1><span class="brand-note">♪</span>
-            <button id="aboutOpen" class="about-open" type="button" aria-label="О MaDenMusic" aria-haspopup="dialog">ⓘ</button>
+            <h1>MD·music</h1><span class="brand-note">♪</span>
+            <button id="aboutOpen" class="about-open" type="button" aria-label="О MD·music" aria-haspopup="dialog">ⓘ</button>
         </div>
         <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Поиск песни..." autocomplete="off"></div>
     </div>
@@ -72,7 +72,7 @@ try{
 
     <section id="albumCatalogPage" class="hiddenPage">
         <div class="catalog-top"><button id="backHomeFromAlbums" class="back-button" type="button">‹ Главная</button></div>
-        <div class="section-heading"><div><h2>Альбомы</h2><p>MaDenMusic</p></div></div>
+        <div class="section-heading"><div><h2>Альбомы</h2><p>MD·music</p></div></div>
         <div id="albumsList" class="album-grid"></div>
     </section>
 
@@ -144,11 +144,11 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MaDenMusic <span class="about-version">2.8</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.11</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
-    <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button><button type="button" id="listenerStatsToggle" class="listener-secondary">Отключить статистику</button><p class="listener-notice">При включённой статистике имя, случайный ID устройства, время посещений и названия запущенных песен передаются владельцу MaDenMusic в Google Таблицу. Отключение останавливает новые записи, но не удаляет уже отправленные.</p></section>
-    <section class="about-section"><h3>О MaDen</h3><p>Я пишу стихи и музыку, а сами песни создаю с помощью искусственного интеллекта. Я сам ищу звучание, составляю промты, экспериментирую и корректирую их снова и снова — пока музыка действительно не начнёт радовать слух.</p><p>Но для меня главное — не технология, а то, что можно передать через музыку: мысли о любви и мечтах, чувства и моменты, которые хочется сохранить.</p><p>Я люблю красивую музыку — ту, которая трогает сердце, поднимает настроение и делает жизнь немного ярче.</p><p>MaDenMusic — это мои мысли, чувства и мечты, превращённые в песни.</p></section>
+    <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button><button type="button" id="listenerStatsToggle" class="listener-secondary">Отключить статистику</button><p class="listener-notice">При включённой статистике имя, случайный ID устройства, время посещений и названия запущенных песен передаются владельцу MD·music в Google Таблицу. Отключение останавливает новые записи, но не удаляет уже отправленные.</p></section>
+    <section class="about-section"><h3>О MaDen</h3><p>Я пишу стихи и музыку, а сами песни создаю с помощью искусственного интеллекта. Я сам ищу звучание, составляю промты, экспериментирую и корректирую их снова и снова — пока музыка действительно не начнёт радовать слух.</p><p>Но для меня главное — не технология, а то, что можно передать через музыку: мысли о любви и мечтах, чувства и моменты, которые хочется сохранить.</p><p>Я люблю красивую музыку — ту, которая трогает сердце, поднимает настроение и делает жизнь немного ярче.</p><p>MD·music — это мои мысли, чувства и мечты, превращённые в песни.</p></section>
    <section class="telegram-card" aria-labelledby="telegramTitle">
 
     <div class="telegram-top">
@@ -158,7 +158,7 @@ try{
 
         <div class="telegram-heading">
             <span class="telegram-label">MADEN • СВЯЗЬ</span>
-            <h3 id="telegramTitle">MaDenMusic в Telegram</h3>
+            <h3 id="telegramTitle">MD·music в Telegram</h3>
         </div>
     </div>
 
@@ -180,17 +180,18 @@ try{
     </a>
 
 </section>
-    <details class="about-section about-install"><summary>Установить на экран «Домой»</summary><ol><li>Откройте MaDenMusic в Safari на iPhone.</li><li>Нажмите «Поделиться». В некоторых версиях Safari эта кнопка находится в меню страницы.</li><li>Выберите «На экран „Домой“». Если пункта нет, найдите его через «Править действия».</li><li>Если доступен переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</li></ol><p>Запускайте MaDenMusic с появившегося значка. Для загрузки музыки нужен интернет.</p><a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer">Инструкция Apple ↗</a></details>
-    <div class="about-update"><button id="aboutRefresh" type="button">↻ Обновить MaDenMusic</button><p id="aboutRefreshStatus" role="status">Проверит новую версию и перезапустит приложение. Воспроизведение остановится, любимые песни сохранятся.</p></div>
+    <details class="about-section about-install"><summary>Установить на экран «Домой»</summary><ol><li>Откройте MD·music в Safari на iPhone.</li><li>Нажмите «Поделиться». В некоторых версиях Safari эта кнопка находится в меню страницы.</li><li>Выберите «На экран „Домой“». Если пункта нет, найдите его через «Править действия».</li><li>Если доступен переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</li></ol><p>Запускайте MD·music с появившегося значка. Для загрузки музыки нужен интернет.</p><a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer">Инструкция Apple ↗</a></details>
+    <div class="about-update"><button id="aboutRefresh" type="button">↻ Обновить MD·music</button><p id="aboutRefreshStatus" role="status">Проверит новую версию и перезапустит приложение. Воспроизведение остановится, любимые песни сохранятся.</p></div>
 </dialog>
 <dialog id="listenerDialog" class="listener-dialog" aria-labelledby="listenerTitle">
     <div class="listener-heading"><span class="listener-mark" aria-hidden="true">♪</span><button id="listenerClose" type="button" class="listener-close" aria-label="Закрыть" hidden>×</button></div>
-    <h2 id="listenerTitle">Добро пожаловать в MaDenMusic</h2>
+    <h2 id="listenerTitle">MD·music</h2>
     <form id="listenerForm">
-        <label for="listenerName">Как тебя зовут?</label>
+        <label for="listenerName">Твоё имя</label>
         <input id="listenerName" name="name" type="text" maxlength="48" required autocomplete="given-name" placeholder="Имя или псевдоним">
+        <p id="listenerRemember" class="listener-notice">Сайт запомнит тебя на этом устройстве.</p>
         <button type="submit" class="listener-primary" id="listenerSubmit">Войти</button>
-        <p id="listenerNotice" class="listener-notice">Имя, ID устройства, посещения и прослушивания передаются владельцу.</p>
+        <p id="listenerNotice" class="listener-notice">Имя, ID, посещения и прослушивания — в статистику владельца.</p>
         <button type="submit" id="listenerPrivate" class="listener-private">Войти без статистики</button>
     </form>
 </dialog>
