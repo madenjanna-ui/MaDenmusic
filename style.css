@@ -1229,12 +1229,10 @@ main{
 .listener-dialog label{font-size:15px;font-weight:650}
 #listenerName{box-sizing:border-box;width:100%;font:inherit;font-size:17px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-height:48px}
 .listener-notice{color:var(--muted);font-size:13px;line-height:1.55}
-.listener-consent{display:flex;align-items:flex-start;gap:10px;padding:12px 0;line-height:1.45;cursor:pointer}
-.listener-consent input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--purple,#a986dd);margin:1px 0}
 .listener-primary,.listener-secondary{font:inherit;font-weight:700;cursor:pointer;width:100%;min-height:48px;border-radius:14px;padding:10px 14px}
 .listener-primary{background:linear-gradient(135deg,#b68aec,#8252c1);color:#110a1d;border:1px solid rgba(207,170,255,.28)}
 .listener-secondary{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:12px}
-.listener-dialog :focus-visible,.listener-secondary:focus-visible{outline:2px solid var(--purple,#b68aec);outline-offset:3px}
+.listener-dialog :focus-visible,.listener-secondary:focus-visible,.listener-private:focus-visible{outline:2px solid var(--purple,#b68aec);outline-offset:3px}
 [data-theme="mist"] .listener-dialog::backdrop{background:rgba(52,40,65,.45)}
 @media(max-width:400px){.listener-dialog{padding:21px}}
 
@@ -1245,3 +1243,6 @@ html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .player-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;overflow:clip;pointer-events:none}
 .player-inner{min-width:0;max-width:100%}
 .lyrics-view-card pre{overflow-wrap:anywhere}
+
+.listener-private{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px;align-self:center;padding:4px 12px}
+.listener-private[hidden],.listener-notice[hidden],#listenerStatsToggle[hidden]{display:none}

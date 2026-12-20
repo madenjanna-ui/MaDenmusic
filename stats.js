@@ -1,4 +1,4 @@
-// MaDenMusic — listener name stays local unless the listener opts in to statistics.
+// MaDenMusic — standard sign-in includes disclosed statistics; private sign-in is available.
 (() => {
     "use strict";
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbyG08oCB3VfNL30jTh7YMvG0GRvzhzv2NXF95-uRSbYOwHBF3361bIjfvO2LCrL7vPT_A/exec";
@@ -7,7 +7,9 @@
     const dialog = byId("listenerDialog");
     const form = byId("listenerForm");
     const input = byId("listenerName");
-    const consent = byId("listenerConsent");
+    const privateEntry = byId("listenerPrivate");
+    const notice = byId("listenerNotice");
+    const statsToggle = byId("listenerStatsToggle");
     const close = byId("listenerClose");
     const status = byId("listenerStatus");
     const edit = byId("listenerEdit");
@@ -33,6 +35,8 @@
         status.textContent = profile
             ? profile.name + (profile.share ? " · Статистика включена" : " · Статистика выключена")
             : "Имя не указано.";
+        statsToggle.hidden = !profile;
+        statsToggle.textContent = profile?.share ? "Отключить статистику" : "Включить статистику";
     }
     function transmit(event, song = ""){
         if(!profile?.share || !profile.id || navigator.onLine === false) return false;
@@ -66,15 +70,30 @@
     }
     function openProfile(){
         input.value = profile?.name || "";
-        consent.checked = profile?.share === true;
+        notice.hidden = !!profile;
+        privateEntry.hidden = !!profile;
         close.hidden = !profile;
         byId("listenerTitle").textContent = profile ? "Профиль слушателя" : "Добро пожаловать в MaDenMusic";
         byId("listenerSubmit").textContent = profile ? "Сохранить" : "Войти";
         input.setCustomValidity("");
         if(!dialog.open) dialog.showModal();
     }
+    function saveProfile(name, share){
+        let id = profile?.id || "";
+        if(share && !/^[a-zA-Z0-9-]{16,80}$/.test(id)){
+            try { id = makeId(); } catch { id = ""; }
+        }
+        profile = {name, share:share && !!id, id};
+        try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch {}
+        updateStatus();
+    }
     profile = readProfile();
     updateStatus();
+    statsToggle.addEventListener("click", () => {
+        if(!profile) return;
+        saveProfile(profile.name, !profile.share);
+        if(profile.share) active();
+    });
     form.addEventListener("submit", e => {
         e.preventDefault();
         const name = input.value.trim().slice(0,48);
@@ -83,13 +102,8 @@
             input.reportValidity();
             return;
         }
-        let id = profile?.id || "";
-        if(consent.checked && !/^[a-zA-Z0-9-]{16,80}$/.test(id)){
-            try { id = makeId(); } catch { id = ""; }
-        }
-        profile = {name, share:consent.checked && !!id, id};
-        try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch {}
-        updateStatus();
+        const share = profile ? profile.share : e.submitter !== privateEntry;
+        saveProfile(name, share);
         dialog.close();
         if(profile.share) active();
     });
