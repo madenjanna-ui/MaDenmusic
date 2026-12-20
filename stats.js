@@ -67,6 +67,7 @@
         if(transmit("play", String(song.title).slice(0,120))) trackReported = true;
     }
     function openProfile(){
+        byId("listenerEntryNotice").hidden = !!profile;
         input.value = profile?.name || "";
         close.hidden = !profile;
         byId("listenerTitle").textContent = profile ? "Профиль слушателя" : "MD·music";
