@@ -1,4 +1,4 @@
-// MD·music — standard sign-in includes disclosed statistics; private sign-in is available.
+// MD·music — local name sign-in; listener statistics can be enabled in profile settings.
 (() => {
     "use strict";
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbyG08oCB3VfNL30jTh7YMvG0GRvzhzv2NXF95-uRSbYOwHBF3361bIjfvO2LCrL7vPT_A/exec";
@@ -7,9 +7,6 @@
     const dialog = byId("listenerDialog");
     const form = byId("listenerForm");
     const input = byId("listenerName");
-    const privateEntry = byId("listenerPrivate");
-    const notice = byId("listenerNotice");
-    const remember = byId("listenerRemember");
     const statsToggle = byId("listenerStatsToggle");
     const close = byId("listenerClose");
     const status = byId("listenerStatus");
@@ -71,9 +68,6 @@
     }
     function openProfile(){
         input.value = profile?.name || "";
-        notice.hidden = !!profile;
-        remember.hidden = !!profile;
-        privateEntry.hidden = !!profile;
         close.hidden = !profile;
         byId("listenerTitle").textContent = profile ? "Профиль слушателя" : "MD·music";
         byId("listenerSubmit").textContent = profile ? "Сохранить" : "Войти";
@@ -104,7 +98,7 @@
             input.reportValidity();
             return;
         }
-        const share = profile ? profile.share : e.submitter !== privateEntry;
+        const share = profile?.share === true;
         saveProfile(name, share);
         dialog.close();
         if(profile.share) active();

@@ -1232,7 +1232,7 @@ main{
 .listener-primary,.listener-secondary{font:inherit;font-weight:700;cursor:pointer;width:100%;min-height:48px;border-radius:14px;padding:10px 14px}
 .listener-primary{background:linear-gradient(135deg,#b68aec,#8252c1);color:#110a1d;border:1px solid rgba(207,170,255,.28)}
 .listener-secondary{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:12px}
-.listener-dialog :focus-visible,.listener-secondary:focus-visible,.listener-private:focus-visible{outline:2px solid var(--purple,#b68aec);outline-offset:3px}
+.listener-dialog :focus-visible,.listener-secondary:focus-visible{outline:2px solid var(--purple,#b68aec);outline-offset:3px}
 [data-theme="mist"] .listener-dialog::backdrop{background:rgba(52,40,65,.45)}
 @media(max-width:400px){.listener-dialog{padding:21px}}
 
@@ -1244,5 +1244,4 @@ html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .player-inner{min-width:0;max-width:100%}
 .lyrics-view-card pre{overflow-wrap:anywhere}
 
-.listener-private{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px;align-self:center;padding:4px 12px}
-.listener-private[hidden],.listener-notice[hidden],#listenerStatsToggle[hidden]{display:none}
+#listenerStatsToggle[hidden]{display:none}
