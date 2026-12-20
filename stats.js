@@ -31,7 +31,7 @@
     }
     function updateStatus(){
         status.textContent = profile
-            ? profile.name + (profile.share ? " · Статистика включена" : " · Статистика выключена")
+            ? profile.name
             : "Имя не указано.";
         statsToggle.hidden = !profile;
         statsToggle.textContent = profile?.share ? "Отключить статистику" : "Включить статистику";
