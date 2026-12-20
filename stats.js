@@ -1,4 +1,4 @@
-// MD·music — local name sign-in; listener statistics can be enabled in profile settings.
+// MD·music — Name sign-in defaults to disclosed statistics; preferences are retained.
 (() => {
     "use strict";
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbyG08oCB3VfNL30jTh7YMvG0GRvzhzv2NXF95-uRSbYOwHBF3361bIjfvO2LCrL7vPT_A/exec";
@@ -98,7 +98,7 @@
             input.reportValidity();
             return;
         }
-        const share = profile?.share === true;
+        const share = profile ? profile.share : true;
         saveProfile(name, share);
         dialog.close();
         if(profile.share) active();
