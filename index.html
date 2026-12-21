@@ -64,6 +64,10 @@ try{
     </nav>
 
     <section id="homePage">
+        <div id="newAlbumsSection" class="new-albums-section hiddenPage">
+            <div class="section-heading"><h2>Новые альбомы</h2><span class="release-badge">14 дней</span></div>
+            <div id="newAlbums" class="album-grid"></div>
+        </div>
         <div class="section-heading home-release-heading"><div><h2>Новые релизы</h2><p>Свежая музыка MaDen</p></div><div class="heading-actions"><span class="release-badge">14 дней</span><button id="playAllHome" class="section-play-button" type="button" aria-label="Играть все песни"><svg class="play-all-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2a1 1 0 0 1 1.52-.85l10 6.8a1 1 0 0 1 0 1.7l-10 6.8a1 1 0 0 1-1.52-.85V5.2Z"/></svg><span class="visually-hidden">Играть всё</span></button></div></div>
         <div id="newSongs" class="song-list"></div>
         <div class="section-heading albums-heading"><div><h2>Альбомы</h2><p>Музыка по историям и настроениям</p></div></div>
@@ -144,7 +148,7 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MD·music <span class="about-version">2.15</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.16</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
     <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button></section>

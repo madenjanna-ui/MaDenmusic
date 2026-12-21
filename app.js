@@ -121,6 +121,8 @@ $("aboutRefresh").addEventListener("click", async () => {
 });
 
 const newSongs = $("newSongs");
+const newAlbumsSection = $("newAlbumsSection");
+const newAlbums = $("newAlbums");
 const songList = $("songList");
 const albumsHome = $("albumsHome");
 const albumsList = $("albumsList");
@@ -273,11 +275,38 @@ function playableIndices(list = songs){
 }
 
 function albumNames(){
-    if(typeof albumOrder !== "undefined" && Array.isArray(albumOrder)){
-        return [...albumOrder];
-    }
+    const ordered = typeof albumOrder !== "undefined" && Array.isArray(albumOrder) ? albumOrder : [];
+    return [...new Set([...ordered, ...songs.map(song => song.album).filter(Boolean)])];
+}
 
-    return [...new Set(songs.map((song) => song.album).filter(Boolean))];
+// A separate calendar-day window for albums. A new single in an old album
+// does not restart the album's release window.
+function releaseDay(value){
+    if(typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const time = Date.parse(value + "T00:00:00Z");
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value ? time : null;
+}
+
+function localCalendarDay(date = new Date()){
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function albumReleaseDay(name){
+    const playable = albumSongs(name).filter(isPlayable);
+    if(!playable.length) return null;
+    const metadata = typeof albumMeta !== "undefined" ? albumMeta[name] : null;
+    const explicit = releaseDay(metadata?.release);
+    if(explicit !== null) return explicit;
+    const dates = playable.map(song => releaseDay(song.release)).filter(day => day !== null);
+    return dates.length ? Math.min(...dates) : null;
+}
+
+function getNewAlbums(today = new Date()){
+    const day = localCalendarDay(today);
+    return albumNames().map(name => ({name, release:albumReleaseDay(name)}))
+        .filter(album => album.release !== null && day >= album.release && day - album.release < 14 * 86400000)
+        .sort((a,b) => b.release - a.release)
+        .map(album => album.name);
 }
 
 function formatCompositionCount(count){
@@ -393,10 +422,22 @@ function getNewSongs(){
         .sort((a, b) => new Date(b.release) - new Date(a.release));
 }
 
+let renderedHomeDay = null;
 function renderHome(){
     const allPlayable = playableIndices(songs);
+    const featured = getNewAlbums();
+    const featuredSet = new Set(featured);
+    newAlbumsSection.classList.toggle("hiddenPage", featured.length === 0);
+    renderAlbumGrid(newAlbums, featured);
     renderSongs(getNewSongs().filter(isPlayable), newSongs, allPlayable, false);
-    renderAlbumGrid(albumsHome);
+    renderAlbumGrid(albumsHome, albumNames().filter(name => !featuredSet.has(name)));
+    renderedHomeDay = localCalendarDay();
+}
+
+function refreshHomeOnNewDay(){
+    if(document.visibilityState === "visible" && !homePage.classList.contains("hiddenPage") && renderedHomeDay !== localCalendarDay()){
+        renderHome();
+    }
 }
 
 function getCatalogSongs(){
@@ -448,9 +489,9 @@ function createAlbumCard(name){
     return button;
 }
 
-function renderAlbumGrid(container){
+function renderAlbumGrid(container, names = albumNames()){
     container.replaceChildren();
-    albumNames().forEach((name) => container.appendChild(createAlbumCard(name)));
+    names.forEach((name) => container.appendChild(createAlbumCard(name)));
 }
 
 function showPage(page){
@@ -1056,6 +1097,8 @@ shuffleBtn.classList.toggle("active", shuffleMode);
 updateRepeatButton();
 setupMediaSession();
 showHome();
+document.addEventListener("visibilitychange", refreshHomeOnNewDay);
+setInterval(refreshHomeOnNewDay, 60000);
 player.classList.add("hidden");
 lyricsView.classList.add("hidden");
 miniPlayer.classList.add("hidden-mini");

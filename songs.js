@@ -12,6 +12,7 @@ const albumOrder = [
     "Люмейя"
 ];
 
+// Optional album release date: release: "YYYY-MM-DD". Otherwise the first playable track's release is used.
 const albumMeta = {
     "Пока горит огонь": {
         "cover": "covers/flame.jpeg"

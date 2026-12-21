@@ -1252,3 +1252,6 @@ html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .about-data-toggle{font:inherit;font-size:12px;display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:4px 10px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .about-data-toggle:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 .about-data-toggle[hidden]{display:none}
+
+/* New album releases appear above singles for their first 14 calendar days. */
+.new-albums-section{margin-bottom:32px}
