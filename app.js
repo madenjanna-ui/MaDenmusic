@@ -191,12 +191,12 @@ const REPEAT_KEY = "madenmusic_repeat";
 const LUMEYA_ALBUM = "Люмейя";
 
 const ALBUM_COVERS = {
-    "Моя": "covers/moya.png",
-    "Новый": "covers/novyi.png",
-    "Мой ангел": "covers/My angel.PNG",
-    "Новая веха": "covers/Novaya veha.png",
-    "Remixes": "covers/Remixes.png",
-    "Люмейя": "covers/album_lumeya.jpeg"
+    "Моя": "covers/moya.webp",
+    "Новый": "covers/novyi.webp",
+    "Мой ангел": "covers/My angel.webp",
+    "Новая веха": "covers/Novaya veha.webp",
+    "Remixes": "covers/Remixes.webp",
+    "Люмейя": "covers/album_lumeya.webp"
 };
 
 let currentSong = -1;
@@ -326,7 +326,7 @@ function albumDetails(name){
     const metadata = typeof albumMeta !== "undefined" ? albumMeta[name] : null;
     return {
         cover: ALBUM_COVERS[name] || metadata?.cover || songs.find((song) => song.album === name)?.cover || "",
-        subtitle: formatCompositionCount(albumSongs(name).length)
+        subtitle: [metadata?.subtitle, formatCompositionCount(albumSongs(name).length)].filter(Boolean).join(" · ")
     };
 }
 

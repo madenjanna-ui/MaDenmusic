@@ -1,5 +1,6 @@
 // MaDenMusic — каталог композиций. ID основных релизов отражает хронологию выпуска.
 const albumOrder = [
+    "Семь частот",
     "Пока горит огонь",
     "Его невидимые качества",
     "Мой выбор — это ты",
@@ -14,39 +15,91 @@ const albumOrder = [
 
 // Optional album release date: release: "YYYY-MM-DD". Otherwise the first playable track's release is used.
 const albumMeta = {
+    "Семь частот": {
+        "cover": "covers/seven-frequencies.webp",
+        "subtitle": "Seven Frequencies"
+    },
     "Пока горит огонь": {
-        "cover": "covers/flame.jpeg"
+        "cover": "covers/flame.webp"
     },
     "Его невидимые качества": {
-        "cover": "covers/Качества.png"
+        "cover": "covers/Качества.webp"
     },
     "Мой выбор — это ты": {
-        "cover": "covers/Мой выбор — это ты.png"
+        "cover": "covers/Мой выбор — это ты.webp"
     },
     "Remixes 2": {
-        "cover": "covers/Dont rewind.png"
+        "cover": "covers/Dont rewind.webp"
     },
     "Remixes": {
-        "cover": "covers/Remixes.png"
+        "cover": "covers/Remixes.webp"
     },
     "Моя": {
-        "cover": "covers/moya.png"
+        "cover": "covers/moya.webp"
     },
     "Новый": {
-        "cover": "covers/novyi.png"
+        "cover": "covers/novyi.webp"
     },
     "Мой ангел": {
-        "cover": "covers/My angel.PNG"
+        "cover": "covers/My angel.webp"
     },
     "Новая веха": {
-        "cover": "covers/Novaya veha.png"
+        "cover": "covers/Novaya veha.webp"
     },
     "Люмейя": {
-        "cover": "covers/album_lumeya.jpeg"
+        "cover": "covers/album_lumeya.webp"
     }
 };
 
 const songs = [
+    {
+        "id": 57,
+        "order": 1,
+        "title": "Вне гравитации",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": null,
+        "available": false,
+        "audio": "songs/Вне гравитации.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "French House · 124 BPM"
+    },
+    {
+        "id": 58,
+        "order": 2,
+        "title": "На одной частоте",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": null,
+        "available": false,
+        "audio": "songs/На одной частоте.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "Modern Disco · 120 BPM"
+    },
+    {
+        "id": 59,
+        "order": 3,
+        "title": "Магнит",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": null,
+        "available": false,
+        "audio": "songs/Магнит.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "Funk Dance · 116 BPM"
+    },
+    {
+        "id": 60,
+        "order": 4,
+        "title": "Не выключай музыку",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": null,
+        "available": false,
+        "audio": "songs/Не выключай музыку.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "Eurodance · 138 BPM"
+    },
      {
         "id": 56,
          "order": 8,
@@ -56,7 +109,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Что спросишь у Творца.mp3",
-        "cover": "covers/Качества.png",
+        "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Что ты спросишь у Творца?\"\n"
     },
      {
@@ -68,7 +121,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Когда нам будет миллионы лет.mp3",
-        "cover": "covers/Качества.png",
+        "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Когда нам будет миллионы лет\"\n"
     },
     {
@@ -80,7 +133,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Школа жизни.mp3",
-        "cover": "covers/Качества.png",
+        "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Школа жизни\"\n"
     },
     {
@@ -92,7 +145,7 @@ const songs = [
         "album": "Remixes 2",
         "available": true,
         "audio": "songs/Together always.mp3",
-        "cover": "covers/Dont rewind.png"
+        "cover": "covers/Dont rewind.webp"
     },
     {
         "id": 52,
@@ -103,7 +156,7 @@ const songs = [
         "album": "Remixes 2",
         "available": true,
         "audio": "songs/Dont rewind.mp3",
-        "cover": "covers/Dont rewind.png",
+        "cover": "covers/Dont rewind.webp",
         "lyrics": "\nЗдесь будет текст песни \"Не перематывай\"\n"
     },
     {
@@ -115,7 +168,7 @@ const songs = [
         "album": "Моя",
         "available": true,
         "audio": "songs/Life is good everything.mp3",
-        "cover": "covers/moya.png",
+        "cover": "covers/moya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Смыслом жизнь полна\"\n"
     },
     {
@@ -174,7 +227,7 @@ const songs = [
         "album": "Пока горит огонь",
         "available": true,
         "audio": "songs/Just fire the flame.mp3",
-        "cover": "covers/flame.jpeg"
+        "cover": "covers/flame.webp"
     },
     {
         "order": 2,
@@ -185,7 +238,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Meet you again (1).mp3",
-        "cover": "covers/Качества.png",
+        "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Снова встретимся с тобой\"\n"
     },
     {
@@ -197,7 +250,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/24.10.mp3",
-        "cover": "covers/Качества.png",
+        "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"После духовной войны\"\n"
     },
     {
@@ -305,7 +358,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/Как в океане .mp3",
-        "cover": "covers/Novaya veha.png",
+        "cover": "covers/Novaya veha.webp",
         "lyrics": "\nЗдесь будет текст песни \"Как в океане\"\n"
     },
     {
@@ -317,7 +370,7 @@ const songs = [
         "album": "Моя",
         "available": true,
         "audio": "songs/Наша жизнь — это сила.mp3",
-        "cover": "covers/moya.png",
+        "cover": "covers/moya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Наша жизнь — это сила\"\n"
     },
     {
@@ -593,7 +646,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Одно сердце.mp3",
-        "cover": "covers/album_lumeya.jpeg",
+        "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Одно сердце\"\n"
     },
     {
@@ -605,7 +658,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/soliah.mp3",
-        "cover": "covers/album_lumeya.jpeg",
+        "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Soliah\"\n"
     },
     {
@@ -617,7 +670,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Lum.mp3",
-        "cover": "covers/album_lumeya.jpeg",
+        "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Lum\"\n"
     },
     {
@@ -629,7 +682,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Народ Люмейя.mp3",
-        "cover": "covers/album_lumeya.jpeg",
+        "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Народ Люмейя\"\n"
     },
     {
@@ -641,7 +694,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Ритмы Люмейя.mp3",
-        "cover": "covers/album_lumeya.jpeg",
+        "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Ритмы Люмейя\"\n"
     },
     {
@@ -663,7 +716,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-remix.mp3",
-        "cover": "covers/Мой выбор — это ты.png",
+        "cover": "covers/Мой выбор — это ты.webp",
         "description": "Динамичная ремикс-версия с обновлённым ритмом и акцентом на танцевальную энергию.",
         "albumOnly": true,
         "release": "2026-10-27",
@@ -677,7 +730,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-electronic.mp3",
-        "cover": "covers/Мой выбор — это ты.png",
+        "cover": "covers/Мой выбор — это ты.webp",
         "lyrics": "lyrics/64.txt",
         "description": "Электронное прочтение с синтезаторными текстурами, точным битом и атмосферным звучанием.",
         "albumOnly": true,
@@ -692,7 +745,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-french-touch.mp3",
-        "cover": "covers/Мой выбор — это ты.png",
+        "cover": "covers/Мой выбор — это ты.webp",
         "description": "Французский хаус с фильтрованными диско-сэмплами и упругим грувом; стилистический ориентир — Daft Punk.",
         "albumOnly": true,
         "release": "2026-10-27",
@@ -706,7 +759,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-rock-style.mp3",
-        "cover": "covers/Мой выбор — это ты.png",
+        "cover": "covers/Мой выбор — это ты.webp",
         "description": "Гитарная рок-аранжировка с лаконичной мелодической подачей; стилистический ориентир — Кино.",
         "albumOnly": true,
         "release": "2026-10-27",
@@ -721,7 +774,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-mj-style.mp3",
-        "cover": "covers/Мой выбор — это ты.png",
+        "cover": "covers/Мой выбор — это ты.webp",
         "description": "Поп-аранжировка с выразительным грувом, синкопированным басом и точными ударными; стилистический ориентир — Michael Jackson.",
         "albumOnly": true,
         "showOnHome": true,
@@ -736,7 +789,7 @@ const songs = [
         "album": "Моя",
         "available": false,
         "audio": "songs/10.01.mp3",
-        "cover": "covers/moya.png",
+        "cover": "covers/moya.webp",
         "lyrics": "\nЗдесь будет текст песни \"10.01\"\n"
     },
     {
@@ -747,7 +800,7 @@ const songs = [
         "album": "Новый",
         "available": false,
         "audio": "songs/Взрыв далекой звезды.mp3",
-        "cover": "covers/novyi.png",
+        "cover": "covers/novyi.webp",
         "lyrics": "\nЗдесь будет текст песни \"Взрыв далёкой звезды\"\n"
     },
     {
@@ -758,7 +811,7 @@ const songs = [
         "album": "Новый",
         "available": false,
         "audio": "songs/Целого мира мало.mp3",
-        "cover": "covers/novyi.png",
+        "cover": "covers/novyi.webp",
         "lyrics": "\nЗдесь будет текст песни \"Целого мира мало\"\n"
     },
     {
@@ -769,7 +822,7 @@ const songs = [
         "album": "Новый",
         "available": false,
         "audio": "songs/Моих желаний аромат.mp3",
-        "cover": "covers/novyi.png",
+        "cover": "covers/novyi.webp",
         "lyrics": "\nЗдесь будет текст песни \"Моих желаний аромат\"\n"
     },
     {
@@ -780,7 +833,7 @@ const songs = [
         "album": "Мой ангел",
         "available": false,
         "audio": "songs/Петербург — город любви.mp3",
-        "cover": "covers/My angel.PNG",
+        "cover": "covers/My angel.webp",
         "lyrics": "\nЗдесь будет текст песни \"Петербург — город любви\"\n"
     },
     {
@@ -791,7 +844,7 @@ const songs = [
         "album": "Новая веха",
         "available": false,
         "audio": "songs/Когда мы вместе.mp3",
-        "cover": "covers/Novaya veha.png",
+        "cover": "covers/Novaya veha.webp",
         "lyrics": "\nЗдесь будет текст песни \"Когда мы вместе\"\n"
     },
     {
@@ -802,7 +855,7 @@ const songs = [
         "album": "Новая веха",
         "available": false,
         "audio": "songs/Гармония.mp3",
-        "cover": "covers/Novaya veha.png",
+        "cover": "covers/Novaya veha.webp",
         "lyrics": "\nЗдесь будет текст песни \"Гармония\"\n"
     }
 ];
