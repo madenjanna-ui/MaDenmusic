@@ -211,6 +211,8 @@ let shuffleBag = [];
 let shuffleHistory = [];
 let shuffleCursor = -1;
 let mediaPositionUpdatedAt = 0;
+let audioPrefetchTimer = null;
+let playbackRequest = 0;
 
 function getFavorites(){
     try{
@@ -714,6 +716,42 @@ function getNextIndex(){
     return currentQueue[position < 0 || position === currentQueue.length - 1 ? 0 : position + 1];
 }
 
+// Preview the real queue without consuming tracks or changing shuffle history.
+function upcomingCacheIndices(){
+    if(currentSong < 0) return [];
+    ensureQueue();
+    const upcoming = [];
+    if(repeatMode !== "one"){
+        if(shuffleMode){
+            const forward = shuffleHistory.slice(shuffleCursor + 1);
+            if(!forward.length && !shuffleBag.length){
+                shuffleBag = shuffle(currentQueue.filter(index => index !== currentSong));
+            }
+            upcoming.push(...forward, ...shuffleBag);
+        }else{
+            const position = currentQueue.indexOf(currentSong);
+            for(let offset = 1; offset < currentQueue.length; offset++){
+                upcoming.push(currentQueue[(Math.max(0,position) + offset) % currentQueue.length]);
+            }
+        }
+    }
+    // Next songs have priority over a second download of the currently streaming song.
+    return [...new Set([...upcoming.filter(index => index !== currentSong).slice(0,3), currentSong])];
+}
+
+function scheduleAudioPrefetch(){
+    clearTimeout(audioPrefetchTimer);
+    if(audio.paused || currentSong < 0 || navigator.onLine === false || navigator.connection?.saveData) return;
+    audioPrefetchTimer = setTimeout(() => {
+        if(audio.paused || navigator.onLine === false || navigator.connection?.saveData) return;
+        const worker = navigator.serviceWorker?.controller;
+        if(!worker) return;
+        const urls = upcomingCacheIndices().filter(index => isPlayable(songs[index]))
+            .map(index => new URL(songs[index].audio, document.baseURI).href);
+        try{ worker.postMessage({type:"MADEN_PREFETCH_AUDIO", urls}); }catch{}
+    }, 4000);
+}
+
 function getPreviousIndex(){
     ensureQueue();
     if(!currentQueue.length) return -1;
@@ -870,9 +908,27 @@ async function openSong(index, autoPlay = false, queue = null){
     }
 
     currentSong = index;
+    const request = ++playbackRequest;
+    clearTimeout(audioPrefetchTimer);
     window.MaDenStats?.newTrack();
-    audio.pause();
+    if(!autoPlay) audio.pause();
     setMiniPlaying(false);
+
+    // During an automatic transition, reuse the existing audio element and
+    // start playback immediately, before updating artwork or the UI.
+    try{
+        audio.src = new URL(song.audio, document.baseURI).href;
+    }catch{
+        audio.src = song.audio;
+    }
+    if(autoPlay){
+        const promise = audio.play();
+        if(promise) promise.catch(() => {
+            if(request !== playbackRequest) return;
+            updateMediaPlaybackState("paused");
+            if(document.visibilityState === "visible") showToast("Нажмите Play для воспроизведения");
+        });
+    }
 
     cover.src = song.cover;
     cover.alt = `Обложка: ${song.title}`;
@@ -881,13 +937,6 @@ async function openSong(index, autoPlay = false, queue = null){
     updatePlayerBackground(song);
     updatePlayerFavorite();
     updateMediaMetadata(song);
-
-    try{
-        audio.src = new URL(song.audio, document.baseURI).href;
-    }catch{
-        audio.src = song.audio;
-    }
-    
 
     progress.value = 0;
     progress.max = 0;
@@ -899,10 +948,6 @@ async function openSong(index, autoPlay = false, queue = null){
     lyricsView.classList.add("hidden");
     updateMiniPlayer();
 
-    if(autoPlay){
-        const promise = audio.play();
-        if(promise) promise.catch(() => showToast("Нажмите Play для воспроизведения"));
-    }
 }
 
 function startQueue(queue){
@@ -1022,6 +1067,7 @@ shuffleBtn.addEventListener("click", () => {
     localStorage.setItem(SHUFFLE_KEY, String(shuffleMode));
     shuffleBtn.classList.toggle("active", shuffleMode);
     resetShuffleCycle(currentSong);
+    scheduleAudioPrefetch();
     showToast(shuffleMode ? "🔀 Перемешивание без повторов" : "Обычный порядок");
 });
 
@@ -1029,6 +1075,7 @@ repeatBtn.addEventListener("click", () => {
     repeatMode = repeatMode === "off" ? "all" : repeatMode === "all" ? "one" : "off";
     localStorage.setItem(REPEAT_KEY, repeatMode);
     updateRepeatButton();
+    scheduleAudioPrefetch();
 });
 
 audio.addEventListener("play", () => {
@@ -1040,11 +1087,15 @@ audio.addEventListener("play", () => {
 
 audio.addEventListener("playing", () => {
     window.MaDenStats?.played(songs[currentSong]);
+    scheduleAudioPrefetch();
     setMiniPlaying(true);
     updateMediaPlaybackState("playing");
 });
 
 audio.addEventListener("pause", () => {
+    // The old track's terminal pause may arrive immediately before/after ended.
+    if(audio.ended || !audio.paused) return;
+    clearTimeout(audioPrefetchTimer);
     setPlayIcon(false);
     setCoverPlaying(false);
     setMiniPlaying(false);
@@ -1062,10 +1113,13 @@ audio.addEventListener("seeked", () => {
 });
 
 audio.addEventListener("ended", () => {
-    setCoverPlaying(false);
-    setMiniPlaying(false);
     const nextIndex = getNextIndex();
     if(nextIndex >= 0) openSong(nextIndex, true);
+    else{
+        setCoverPlaying(false);
+        setMiniPlaying(false);
+        updateMediaPlaybackState("paused");
+    }
 });
 
 audio.addEventListener("loadedmetadata", () => {
@@ -1083,6 +1137,8 @@ audio.addEventListener("timeupdate", () => {
 });
 
 audio.addEventListener("error", () => {
+    clearTimeout(audioPrefetchTimer);
+    updateMediaPlaybackState("paused");
     setCoverPlaying(false);
     setMiniPlaying(false);
     if(audio.src) showToast("Не удалось загрузить аудиофайл");
@@ -1096,6 +1152,8 @@ progress.addEventListener("input", () => {
 shuffleBtn.classList.toggle("active", shuffleMode);
 updateRepeatButton();
 setupMediaSession();
+window.addEventListener("online", scheduleAudioPrefetch);
+navigator.serviceWorker?.addEventListener("controllerchange", scheduleAudioPrefetch);
 showHome();
 document.addEventListener("visibilitychange", refreshHomeOnNewDay);
 setInterval(refreshHomeOnNewDay, 60000);

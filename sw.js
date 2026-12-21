@@ -1,9 +1,10 @@
 "use strict";
 // Change BUILD whenever any shell file changes. Paths are relative to this Pages project.
-const BUILD = "2.16-new-albums-20261221";
+const BUILD = "2.17-audio-cache-20261221";
 const PREFIX = "madenmusic:" + encodeURIComponent(self.registration.scope) + ":";
 const SHELL = PREFIX + "shell:" + BUILD;
 const MEDIA = PREFIX + "assets:v1";
+const AUDIO = PREFIX + "audio:v1";
 const CORE = ["index.html", "style.css", "app.js", "songs.js", "lyrics.js", "stats.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 const absolute = path => new URL(path, self.registration.scope).href;
 const coreURLs = new Set(CORE.map(absolute));
@@ -26,19 +27,107 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
     event.waitUntil((async () => {
         for(const name of await caches.keys()){
-            if(name.startsWith(PREFIX) && name !== SHELL && name !== MEDIA) await caches.delete(name);
+            if(name.startsWith(PREFIX) && name !== SHELL && name !== MEDIA && name !== AUDIO) await caches.delete(name);
         }
         await self.clients.claim();
     })());
 });
+const AUDIO_LIMIT = 10;
+const TRACK_MAX_BYTES = 24 * 1024 * 1024;
+let pendingAudio = [];
+let protectedAudio = [];
+let audioJob = null;
+function audioURL(value){
+    try{
+        const url = new URL(value, self.registration.scope);
+        if(url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return null;
+        const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
+        return path.startsWith("songs/") && /\.mp3$/i.test(path) ? url.href : null;
+    }catch{ return null; }
+}
+async function trimAudio(cache, protectedUrls, limit = AUDIO_LIMIT){
+    const keys = await cache.keys();
+    let excess = keys.length - limit;
+    for(const key of keys){
+        if(excess <= 0) break;
+        if(!protectedUrls.includes(key.url) && await cache.delete(key)) excess--;
+    }
+}
+async function prefetchAudio(){
+    while(pendingAudio.length){
+        const url = pendingAudio.shift();
+        try{
+            const cache = await caches.open(AUDIO);
+            if(await cache.match(url)) continue;
+            const response = await fetch(url, {credentials:"same-origin", priority:"low"});
+            const type = response.headers.get("content-type") || "";
+            const length = Number(response.headers.get("content-length"));
+            if(response.status !== 200 || response.type === "opaque" || response.headers.has("content-range") || /^text\//i.test(type) || length > TRACK_MAX_BYTES) continue;
+            const blob = await response.blob();
+            if(!blob.size || blob.size > TRACK_MAX_BYTES) continue;
+            const headers = new Headers(response.headers);
+            headers.delete("content-encoding");
+            headers.set("content-length", String(blob.size));
+            headers.set("accept-ranges", "bytes");
+            await trimAudio(cache, protectedAudio, AUDIO_LIMIT - 1);
+            await cache.put(url, new Response(blob, {status:200, headers}));
+            await trimAudio(cache, protectedAudio);
+        }catch{ /* Download or storage errors never stop online streaming. */ }
+    }
+}
+function startAudioPrefetch(urls){
+    protectedAudio = [...new Set(urls.map(audioURL).filter(Boolean))].slice(0,4);
+    pendingAudio = [...protectedAudio];
+    if(!audioJob){
+        audioJob = prefetchAudio().finally(() => { audioJob = null; });
+    }
+    return audioJob;
+}
+async function cachedAudio(request, url){
+    let hit;
+    try{ hit = await (await caches.open(AUDIO)).match(url); }catch{}
+    if(!hit) return fetch(request);
+    const range = request.headers.get("range");
+    if(!range) return hit;
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(range.trim());
+    if(!match || (!match[1] && !match[2])) return fetch(request);
+    const blob = await hit.blob();
+    const size = blob.size;
+    let start, end;
+    if(!match[1]){
+        const suffix = Number(match[2]);
+        start = Math.max(0,size - suffix);
+        end = size - 1;
+    }else{
+        start = Number(match[1]);
+        end = match[2] ? Math.min(Number(match[2]),size - 1) : size - 1;
+    }
+    if(!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start){
+        return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+size}});
+    }
+    const headers = new Headers(hit.headers);
+    headers.delete("content-encoding");
+    headers.set("accept-ranges","bytes");
+    headers.set("content-range",`bytes ${start}-${end}/${size}`);
+    headers.set("content-length",String(end-start+1));
+    return new Response(blob.slice(start,end+1),{status:206,headers});
+}
 self.addEventListener("message", event => {
     if(event.data?.type === "MADEN_SKIP_WAITING") event.waitUntil(self.skipWaiting());
+    if(event.data?.type === "MADEN_PREFETCH_AUDIO" && Array.isArray(event.data.urls)){
+        event.waitUntil(startAudioPrefetch(event.data.urls.filter(url => typeof url === "string").slice(0,4)));
+    }
 });
 self.addEventListener("fetch", event => {
     const request = event.request;
     const url = new URL(request.url);
     if(request.method !== "GET" || url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
-    // Never intercept audio/range requests: streaming and seeking stay native.
+    // Uncached songs stream normally. Cached full files also answer byte-range requests.
+    const trackUrl = audioURL(url.href);
+    if(trackUrl){
+        event.respondWith(cachedAudio(request, trackUrl));
+        return;
+    }
     if(request.headers.has("range") || request.destination === "audio") return;
     if(request.mode === "navigate" || coreURLs.has(url.origin + url.pathname)){
     event.respondWith((async () => {
