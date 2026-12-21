@@ -17,7 +17,8 @@ const albumOrder = [
 const albumMeta = {
     "Семь частот": {
         "cover": "covers/seven-frequencies.webp",
-        "subtitle": "Seven Frequencies"
+        "subtitle": "Seven Frequencies",
+        "release": "2026-12-21"
     },
     "Пока горит огонь": {
         "cover": "covers/flame.webp"
@@ -58,8 +59,8 @@ const songs = [
         "title": "Вне гравитации",
         "artist": "MaDen",
         "album": "Семь частот",
-        "release": null,
-        "available": false,
+        "release": "2026-12-21",
+        "available": true,
         "audio": "songs/Вне гравитации.mp3",
         "cover": "covers/seven-frequencies.webp",
         "description": "French House · 124 BPM"
@@ -70,8 +71,8 @@ const songs = [
         "title": "На одной частоте",
         "artist": "MaDen",
         "album": "Семь частот",
-        "release": null,
-        "available": false,
+        "release": "2026-12-21",
+        "available": true,
         "audio": "songs/На одной частоте.mp3",
         "cover": "covers/seven-frequencies.webp",
         "description": "Modern Disco · 120 BPM"
@@ -82,8 +83,8 @@ const songs = [
         "title": "Магнит",
         "artist": "MaDen",
         "album": "Семь частот",
-        "release": null,
-        "available": false,
+        "release": "2026-12-21",
+        "available": true,
         "audio": "songs/Магнит.mp3",
         "cover": "covers/seven-frequencies.webp",
         "description": "Funk Dance · 116 BPM"
@@ -94,8 +95,8 @@ const songs = [
         "title": "Не выключай музыку",
         "artist": "MaDen",
         "album": "Семь частот",
-        "release": null,
-        "available": false,
+        "release": "2026-12-21",
+        "available": true,
         "audio": "songs/Не выключай музыку.mp3",
         "cover": "covers/seven-frequencies.webp",
         "description": "Eurodance · 138 BPM"
