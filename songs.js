@@ -101,6 +101,30 @@ const songs = [
         "cover": "covers/seven-frequencies.webp",
         "description": "Eurodance · 138 BPM"
     },
+    {
+        "id": 61,
+        "order": 5,
+        "title": "Электричество",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": "2026-12-22",
+        "available": true,
+        "audio": "songs/Электричество.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "Electronic Dance · 128 BPM"
+    },
+    {
+        "id": 62,
+        "order": 6,
+        "title": "Выше облаков",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": "2026-12-22",
+        "available": true,
+        "audio": "songs/Выше облаков.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "description": "Melodic Techno · 126 BPM"
+    },
      {
         "id": 56,
          "order": 8,
