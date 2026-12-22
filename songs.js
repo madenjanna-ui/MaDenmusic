@@ -63,7 +63,7 @@ const songs = [
         "available": true,
         "audio": "songs/Вне гравитации.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "French House · 124 BPM"
+        "style": "French House"
     },
     {
         "id": 58,
@@ -75,7 +75,7 @@ const songs = [
         "available": true,
         "audio": "songs/На одной частоте.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "Modern Disco · 120 BPM"
+        "style": "Modern Disco"
     },
     {
         "id": 59,
@@ -87,7 +87,7 @@ const songs = [
         "available": true,
         "audio": "songs/Магнит.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "Funk Dance · 116 BPM"
+        "style": "Funk Dance"
     },
     {
         "id": 60,
@@ -99,7 +99,7 @@ const songs = [
         "available": true,
         "audio": "songs/Не выключай музыку.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "Eurodance · 138 BPM"
+        "style": "Eurodance"
     },
     {
         "id": 61,
@@ -111,7 +111,7 @@ const songs = [
         "available": true,
         "audio": "songs/Электричество.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "Electronic Dance · 128 BPM"
+        "style": "Electronic Dance"
     },
     {
         "id": 62,
@@ -123,7 +123,7 @@ const songs = [
         "available": true,
         "audio": "songs/Выше облаков.mp3",
         "cover": "covers/seven-frequencies.webp",
-        "description": "Melodic Techno · 126 BPM"
+        "style": "Melodic Techno"
     },
      {
         "id": 56,
@@ -134,6 +134,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Что спросишь у Творца.mp3",
+        "style": "Cinematic Pop / Atmospheric Electronic",
         "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Что ты спросишь у Творца?\"\n"
     },
@@ -146,6 +147,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Когда нам будет миллионы лет.mp3",
+        "style": "Cinematic Melodic Pop",
         "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Когда нам будет миллионы лет\"\n"
     },
@@ -158,6 +160,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Школа жизни.mp3",
+        "style": "Melodic Alternative Rock",
         "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"Школа жизни\"\n"
     },
@@ -170,6 +173,7 @@ const songs = [
         "album": "Remixes 2",
         "available": true,
         "audio": "songs/Together always.mp3",
+        "style": "Dance Pop / Melodic House",
         "cover": "covers/Dont rewind.webp"
     },
     {
@@ -181,6 +185,7 @@ const songs = [
         "album": "Remixes 2",
         "available": true,
         "audio": "songs/Dont rewind.mp3",
+        "style": "Dance Pop / Slap House",
         "cover": "covers/Dont rewind.webp",
         "lyrics": "\nЗдесь будет текст песни \"Не перематывай\"\n"
     },
@@ -193,6 +198,7 @@ const songs = [
         "album": "Моя",
         "available": true,
         "audio": "songs/Life is good everything.mp3",
+        "style": "Melodic Synth Pop",
         "cover": "covers/moya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Смыслом жизнь полна\"\n"
     },
@@ -215,6 +221,7 @@ const songs = [
         "album": "Пока горит огонь",
         "available": true,
         "audio": "songs/Remember.mp3",
+        "style": "Indie Dance Pop",
         "cover": "covers/Remember.png",
         "description": "Как приятно вспоминать, то что с нами было, как всё начиналось, эти воспоминания дают сил и помогают понять сколько прошли."
     },
@@ -227,6 +234,7 @@ const songs = [
         "album": "Новый",
         "available": true,
         "audio": "songs/Dance of life.mp3",
+        "style": "Dance Pop",
         "cover": "covers/Dance of life.png",
         "description": "Песня о любви, которая преодолевает разногласия и становится только крепче. Беречь свой общий танец жизни.",
         "lyrics": "\nЗдесь будет текст песни \"Танец жизни\"\n"
@@ -240,6 +248,7 @@ const songs = [
         "album": "Пока горит огонь",
         "available": true,
         "audio": "songs/into inside.mp3",
+        "style": "Pop Rock",
         "cover": "covers/into inside.png",
         "description": "Внутри нас живут разные эмоции и чувства, счастье которое нас эйфорией поднимает вверх, а иногда бывает что трудно описать что внутри нас."
     },
@@ -252,6 +261,7 @@ const songs = [
         "album": "Пока горит огонь",
         "available": true,
         "audio": "songs/Just fire the flame.mp3",
+        "style": "Dark Electronic / Downtempo",
         "cover": "covers/flame.webp"
     },
     {
@@ -275,6 +285,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/24.10.mp3",
+        "style": "Atmospheric Alternative Rock",
         "cover": "covers/Качества.webp",
         "lyrics": "\n    Здесь будет текст песни \"После духовной войны\"\n"
     },
@@ -287,6 +298,7 @@ const songs = [
         "album": "Моя",
         "available": true,
         "audio": "songs/Ты лилия.mp3",
+        "style": "Dance Pop",
         "cover": "covers/Ты лилия.jpeg",
         "lyrics": "\nЗдесь будет текст песни \"Ты лилия\"\n"
     },
@@ -299,6 +311,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Песня гор.mp3",
+        "style": "Acoustic Folk Rock",
         "cover": "covers/Песня гор.png",
         "lyrics": "\n    Здесь будет текст песни \"Песня гор\"\n"
     },
@@ -311,6 +324,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/Из глубины - ремикс.mp3",
+        "style": "Cinematic Folk Rock",
         "cover": "covers/Из глубины - ремикс.png",
         "lyrics": "\n    Здесь будет текст песни \"Из глубины - remix\"\n"
     },
@@ -323,6 +337,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/Песня гор (rock edition).mp3",
+        "style": "Rock",
         "cover": "covers/Песня гор (rock edition).jpeg",
         "lyrics": "\n    Здесь будет текст песни \"Песня гор (rock edition)\"\n"
     },
@@ -335,6 +350,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/Песня гор (folk - rock remix).mp3",
+        "style": "Cinematic Folk Rock",
         "cover": "covers/Песня гор (folk - rock remix).jpeg",
         "lyrics": "\n    Здесь будет текст песни \"Песня гор (folk - rock remix)\"\n"
     },
@@ -347,6 +363,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Голос моря.mp3",
+        "style": "Nordic Tribal Folk",
         "cover": "covers/IMG_3977.jpeg",
         "lyrics": "\n    Здесь будет текст песни \"Голос моря\"\n"
     },
@@ -359,6 +376,7 @@ const songs = [
         "album": "Его невидимые качества",
         "available": true,
         "audio": "songs/Из глубины.mp3",
+        "style": "Cinematic Folk Rock",
         "cover": "covers/Из глубины.png",
         "lyrics": "\n    Здесь будет текст песни \"Из глубины\"\n"
     },
@@ -371,6 +389,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/life power remix.mp3",
+        "style": "Indie Dance / Electro Disco",
         "cover": "covers/life power remix.png",
         "lyrics": "\nЗдесь будет текст песни \"Жизнь...сила - remix\"\n"
     },
@@ -383,6 +402,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/Как в океане .mp3",
+        "style": "Indie Dance Pop",
         "cover": "covers/Novaya veha.webp",
         "lyrics": "\nЗдесь будет текст песни \"Как в океане\"\n"
     },
@@ -407,6 +427,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/My coffe ремикс.mp3",
+        "style": "Indie Dance Pop / Synth Pop",
         "cover": "covers/My coffe ремикс.png",
         "lyrics": "\nЗдесь будет текст песни \"Ты - мой кофе - remix\"\n"
     },
@@ -419,6 +440,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/Твой взгляд (remix).mp3",
+        "style": "70s Disco",
         "cover": "covers/Твой взгляд (remix).png",
         "lyrics": "\nЗдесь будет текст песни \"Твой взгляд (dance remix 70')\"\n"
     },
@@ -431,6 +453,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/От Эдема (ремикс).mp3",
+        "style": "Cinematic Electronic",
         "cover": "covers/От Эдема (ремикс).png",
         "lyrics": "\nТекст песни \"От Эдема ... remix\" [Intro]\n"
     },
@@ -443,6 +466,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/От Эдема до нового дня.mp3",
+        "style": "Symphonic Pop Rock",
         "cover": "covers/От Эдема до нового дня.png",
         "lyrics": "\nЗдесь будет текст песни \"От Эдема до Нового дня\"\n"
     },
@@ -455,6 +479,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/Счастье нас обнимает.mp3",
+        "style": "Alternative Rock / Indie Rock",
         "cover": "covers/Счастье нас обнимает.png",
         "lyrics": "\nЗдесь будет текст песни \"Счастье нас обнимает\"\n"
     },
@@ -467,6 +492,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/odno-serdtse-na-dvoih.mp3",
+        "style": "Dance Pop",
         "cover": "covers/odno-serdtse-na-dvoih.png",
         "lyrics": "\nЗдесь будет текст песни \"Одно сердце на двоих\"\n"
     },
@@ -479,6 +505,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/17.08-2.mp3",
+        "style": "Cinematic Pop / Soul",
         "cover": "covers/17.08-2.png",
         "lyrics": "\nЗдесь будет текст песни \"Целуй меня нежно...\"\n"
     },
@@ -491,6 +518,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/история любви (nordic remix).mp3",
+        "style": "Cinematic Nordic Pop",
         "cover": "covers/история любви (nordic remix).jpg",
         "lyrics": "\nЗдесь будет текст песни \"История любви (Nordic Remix)\"\n"
     },
@@ -515,6 +543,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/13.08-2.mp3",
+        "style": "Cinematic Nordic Pop",
         "cover": "covers/album_remixes.png",
         "lyrics": "\nЗдесь будет текст песни \"Одним воздухом дышать (Remix)\"\n"
     },
@@ -647,6 +676,7 @@ const songs = [
         "album": "Новая веха",
         "available": true,
         "audio": "songs/сегодня мы считаем звёзды.mp3",
+        "style": "Cinematic Orchestral / Ambient",
         "cover": "covers/IMG_3387.jpeg",
         "lyrics": "\nЗдесь будет текст песни \"Сегодня мы считаем звёзды\"\n"
     },
@@ -671,6 +701,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Одно сердце.mp3",
+        "style": "Nordic Tribal Folk",
         "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Одно сердце\"\n"
     },
@@ -683,6 +714,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/soliah.mp3",
+        "style": "Nordic Tribal Folk",
         "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Soliah\"\n"
     },
@@ -695,6 +727,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Lum.mp3",
+        "style": "Cinematic Tribal",
         "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Lum\"\n"
     },
@@ -719,6 +752,7 @@ const songs = [
         "album": "Люмейя",
         "available": true,
         "audio": "songs/Ритмы Люмейя.mp3",
+        "style": "Cinematic Tribal",
         "cover": "covers/album_lumeya.webp",
         "lyrics": "\nЗдесь будет текст песни \"Ритмы Люмейя\"\n"
     },
@@ -731,6 +765,7 @@ const songs = [
         "album": "Remixes",
         "available": true,
         "audio": "songs/ты лилия (nordic remix).mp3",
+        "style": "Cinematic Nordic Pop",
         "cover": "covers/IMG_1576.jpeg",
         "lyrics": "\nЗдесь будет текст песни \"Ты лилия (Nordic Remix)\"\n"
     },
@@ -741,6 +776,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-remix.mp3",
+        "style": "Dance Remix",
         "cover": "covers/Мой выбор — это ты.webp",
         "description": "Динамичная ремикс-версия с обновлённым ритмом и акцентом на танцевальную энергию.",
         "albumOnly": true,
@@ -755,6 +791,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-electronic.mp3",
+        "style": "Electronic",
         "cover": "covers/Мой выбор — это ты.webp",
         "lyrics": "lyrics/64.txt",
         "description": "Электронное прочтение с синтезаторными текстурами, точным битом и атмосферным звучанием.",
@@ -770,6 +807,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-french-touch.mp3",
+        "style": "French House",
         "cover": "covers/Мой выбор — это ты.webp",
         "description": "Французский хаус с фильтрованными диско-сэмплами и упругим грувом; стилистический ориентир — Daft Punk.",
         "albumOnly": true,
@@ -784,6 +822,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-rock-style.mp3",
+        "style": "Rock",
         "cover": "covers/Мой выбор — это ты.webp",
         "description": "Гитарная рок-аранжировка с лаконичной мелодической подачей; стилистический ориентир — Кино.",
         "albumOnly": true,
@@ -799,6 +838,7 @@ const songs = [
         "album": "Мой выбор — это ты",
         "available": true,
         "audio": "songs/my-choice-mj-style.mp3",
+        "style": "Funk Pop",
         "cover": "covers/Мой выбор — это ты.webp",
         "description": "Поп-аранжировка с выразительным грувом, синкопированным басом и точными ударными; стилистический ориентир — Michael Jackson.",
         "albumOnly": true,

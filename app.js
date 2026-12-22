@@ -367,6 +367,7 @@ function createSongCard(song, queue, showAvailability = true){
             ${song.album
                 ? `<button class="song-album-link" type="button" data-album="${escapeHTML(song.album)}">${escapeHTML(song.album)}</button>`
                 : `<p>${escapeHTML(song.artist || "MaDen")}</p>`}
+            ${song.style ? `<div class="song-style">${escapeHTML(song.style)}</div>` : ""}
             ${song.description ? `<div class="song-description">${escapeHTML(song.description)}</div>` : ""}
             ${releaseText ? `<div class="songDate">${escapeHTML(releaseText)}</div>` : ""}
             ${showAvailability && !available ? '<span class="availability">Скоро будет</span>' : ""}
