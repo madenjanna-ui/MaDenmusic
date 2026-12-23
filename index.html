@@ -12,8 +12,9 @@
 try{
     const theme = localStorage.getItem("madenmusic_theme") === "mist" ? "mist" : "midnight";
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.layout = localStorage.getItem("madenmusic_layout") === "compact" ? "compact" : "classic";
     document.querySelector('meta[name="theme-color"]').content = theme === "mist" ? "#f1edf5" : "#070611";
-}catch{ document.documentElement.dataset.theme = "midnight"; }
+}catch{ document.documentElement.dataset.theme = "midnight"; document.documentElement.dataset.layout = "classic"; }
 </script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -57,10 +58,10 @@ try{
 
 <main>
     <nav class="page-tabs" aria-label="Разделы">
-        <button id="songsTab" class="page-tab active" type="button">Главная</button>
-        <button id="allSongsTab" class="page-tab" type="button">Все песни</button>
-        <button id="albumsTab" class="page-tab" type="button">Альбомы</button>
-        <button id="favoritesTab" class="page-tab" type="button">Любимые</button>
+        <button id="songsTab" class="page-tab active" type="button"><svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg><span>Главная</span></button>
+        <button id="allSongsTab" class="page-tab" type="button"><svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>Все песни</span></button>
+        <button id="albumsTab" class="page-tab" type="button"><svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r=".7"/></svg><span>Альбомы</span></button>
+        <button id="favoritesTab" class="page-tab" type="button"><svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20 4.6 12.7C-1 7 7 1 12 7c5-6 13 0 7.4 5.7z"/></svg><span>Любимые</span></button>
     </nav>
 
     <section id="homePage">
@@ -111,6 +112,7 @@ try{
         </section>
         <div id="albumSongList" class="song-list"></div>
         <p class="source-note">Песни, для которых ещё нет MP3, отмечены «Скоро будет» и не участвуют в воспроизведении.</p>
+        <section class="related-albums-section" aria-labelledby="relatedAlbumsTitle"><div class="section-heading"><h2 id="relatedAlbumsTitle">Другие альбомы</h2></div><div id="relatedAlbums" class="album-grid"></div></section>
     </section>
 
     <section id="catalogPage" class="hiddenPage">
@@ -123,8 +125,11 @@ try{
 <div id="miniPlayer" class="mini-player hidden-mini">
     <img id="miniCover" class="mini-cover" src="" alt=""><div class="mini-info"><div id="miniTitle" class="mini-title">—</div><button id="miniAlbum" class="mini-album" type="button">Альбом</button></div>
     <div id="miniEqualizer" class="mini-equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <button id="miniFavorite" class="mini-action compact-mini-only" type="button" aria-label="Добавить в любимые">♡</button>
     <button id="miniPlay" class="mini-action" type="button" aria-label="Воспроизвести">▶</button><button id="miniOpen" class="mini-action mini-expand" type="button" aria-label="Открыть плеер">⌃</button>
+    <div class="mini-progress compact-mini-only" aria-hidden="true"></div>
 </div>
+<div id="compactDock" hidden></div>
 
 <div id="player" class="player hidden">
     <div class="player-backdrop" aria-hidden="true"><div class="player-bg" aria-hidden="true"></div><div class="player-shade" aria-hidden="true"></div></div>
@@ -148,9 +153,9 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MD·music <span class="about-version">2.19.03</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.20</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
-    <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
+    <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p><h4 id="layoutLabel" class="layout-label">Вид интерфейса</h4><div class="layout-options" role="group" aria-labelledby="layoutLabel"><button type="button" data-layout-choice="classic" aria-pressed="true"><span class="layout-preview preview-classic" aria-hidden="true"><i></i><i></i><i></i></span><span>Классический</span></button><button type="button" data-layout-choice="compact" aria-pressed="false"><span class="layout-preview preview-compact" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span>Компактный</span></button></div><p id="layoutStatus" class="theme-status" role="status"></p></section>
     <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button></section>
     <section class="about-section"><h3>О MaDen</h3><p>Я пишу стихи и музыку, а сами песни создаю с помощью искусственного интеллекта. Я сам ищу звучание, составляю промты, экспериментирую и корректирую их снова и снова — пока музыка действительно не начнёт радовать слух.</p><p>Но для меня главное — не технология, а то, что можно передать через музыку: мысли о любви и мечтах, чувства и моменты, которые хочется сохранить.</p><p>Я люблю красивую музыку — ту, которая трогает сердце, поднимает настроение и делает жизнь немного ярче.</p><p>MD·music — это мои мысли, чувства и мечты, превращённые в песни.</p></section>
    <section class="telegram-card" aria-labelledby="telegramTitle">

@@ -24,6 +24,39 @@ window.addEventListener("storage", event => {
     if(event.key === "madenmusic_theme" || event.key === null) applyTheme(event.newValue);
 });
 
+const layoutButtons = [...document.querySelectorAll("[data-layout-choice]")];
+function applyLayout(layout, save = false){
+    const selected = layout === "compact" ? "compact" : "classic";
+    document.documentElement.dataset.layout = selected;
+    const dock = $("compactDock");
+    const nav = document.querySelector(".page-tabs");
+    const mini = $("miniPlayer");
+    if(selected === "compact"){
+        dock.hidden = false;
+        if(nav.parentElement !== dock) dock.append(mini, nav);
+    }else{
+        if(nav.parentElement === dock){
+            document.querySelector("main").prepend(nav);
+            dock.before(mini);
+        }
+        dock.hidden = true;
+    }
+    layoutButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.layoutChoice === selected)));
+    if(save){
+        try{
+            localStorage.setItem("madenmusic_layout", selected);
+            $("layoutStatus").textContent = selected === "compact" ? "Выбран компактный вид." : "Выбран классический вид.";
+        }catch{
+            $("layoutStatus").textContent = "Вид применён, но браузер не разрешает его сохранить.";
+        }
+    }
+}
+applyLayout(document.documentElement.dataset.layout);
+layoutButtons.forEach(button => button.addEventListener("click", () => applyLayout(button.dataset.layoutChoice, true)));
+window.addEventListener("storage", event => {
+    if(event.key === "madenmusic_layout" || event.key === null) applyLayout(event.newValue);
+});
+
 const aboutDialog = $("aboutDialog");
 const aboutOpen = $("aboutOpen");
 aboutOpen.addEventListener("click", () => {
@@ -351,7 +384,7 @@ function toggleFavorite(id){
     refreshVisibleContent();
 }
 
-function createSongCard(song, queue, showAvailability = true){
+function createSongCard(song, queue, showAvailability = true, trackNumber = null){
     const index = songIndex(song);
     const card = document.createElement("div");
     const available = isPlayable(song);
@@ -360,7 +393,11 @@ function createSongCard(song, queue, showAvailability = true){
         : "";
 
     card.className = `song${available ? "" : " unavailable"}`;
+    card.dataset.songIndex = String(index);
+    card.classList.toggle("is-current", currentSong === index);
+    card.classList.toggle("is-playing", currentSong === index && !audio.paused);
     card.innerHTML = `
+        ${trackNumber === null ? "" : `<span class="compact-track-number" aria-hidden="true">${String(trackNumber).padStart(2,"0")}</span>`}
         <img src="${escapeHTML(song.cover)}" alt="Обложка: ${escapeHTML(song.title)}" loading="lazy">
         <div class="info">
             <h2>${escapeHTML(song.title)}${song.album === "Мой выбор — это ты" && song.title === "MJ Style" && isWithinNewReleaseWindow(song) ? '<span class="song-new-badge">Новинка</span>' : ""}</h2>
@@ -409,7 +446,7 @@ function renderSongs(list, container, queue = playableIndices(list), showAvailab
         return;
     }
 
-    list.forEach((song) => container.appendChild(createSongCard(song, queue, showAvailability)));
+    list.forEach((song, index) => container.appendChild(createSongCard(song, queue, showAvailability, container === albumSongList ? index + 1 : null)));
 }
 
 function getNewSongs(){
@@ -546,6 +583,7 @@ function openAlbum(name){
 
     showPage(albumPage);
     activateTab(albumsTab);
+    renderAlbumGrid($("relatedAlbums"), albumNames().filter(other => other !== name));
 
     if(name === LUMEYA_ALBUM){
         lumeyaWelcome.classList.remove("hiddenPage");
@@ -593,6 +631,11 @@ function updatePlayerFavorite(){
     favoritePlayer.textContent = active ? "♥" : "♡";
     favoritePlayer.classList.toggle("active", active);
     favoritePlayer.setAttribute("aria-label", active ? "Убрать из любимых" : "Добавить в любимые");
+    const miniFavorite = $("miniFavorite");
+    miniFavorite.innerHTML = heartSVG();
+    miniFavorite.classList.toggle("active", active);
+    miniFavorite.setAttribute("aria-label", active ? "Убрать из любимых" : "Добавить в любимые");
+    miniFavorite.setAttribute("aria-pressed", String(active));
 }
 
 function updatePlayerBackground(song){
@@ -626,8 +669,18 @@ function setMiniPlaying(isPlaying){
     miniEqualizer.classList.toggle("is-playing", isPlaying);
 }
 
+function syncActiveTrackRows(){
+    document.querySelectorAll(".song[data-song-index]").forEach(card => {
+        const selected = Number(card.dataset.songIndex) === currentSong;
+        card.classList.toggle("is-current", selected);
+        card.classList.toggle("is-playing", selected && !audio.paused && !audio.ended);
+    });
+}
+
 function updateMiniPlayer(){
     const song = songs[currentSong];
+    document.documentElement.classList.toggle("has-track", !!song);
+    syncActiveTrackRows();
     if(!song){
         miniPlayer.classList.add("hidden-mini");
         return;
@@ -940,6 +993,7 @@ async function openSong(index, autoPlay = false, queue = null){
     updateMediaMetadata(song);
 
     progress.value = 0;
+    miniPlayer.style.setProperty("--mini-progress", "0%");
     progress.max = 0;
     currentTime.textContent = "0:00";
     duration.textContent = "0:00";
@@ -1036,6 +1090,10 @@ sortSongs.addEventListener("change", renderCatalog);
 
 playBtn.addEventListener("click", togglePlayback);
 miniPlay.addEventListener("click", togglePlayback);
+$("miniFavorite").addEventListener("click", event => {
+    event.stopPropagation();
+    if(songs[currentSong]) toggleFavorite(songs[currentSong].id);
+});
 nextBtn.addEventListener("click", () => {
     const nextIndex = getNextIndex();
     if(nextIndex >= 0) openSong(nextIndex, !audio.paused && !audio.ended);
@@ -1134,6 +1192,8 @@ audio.addEventListener("ratechange", () => updateMediaPosition(true));
 audio.addEventListener("timeupdate", () => {
     progress.value = Math.floor(audio.currentTime) || 0;
     currentTime.textContent = formatTime(audio.currentTime);
+    const percent = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.min(100, 100 * audio.currentTime / audio.duration) : 0;
+    miniPlayer.style.setProperty("--mini-progress", `${percent}%`);
     updateMediaPosition(false);
 });
 
@@ -1142,6 +1202,7 @@ audio.addEventListener("error", () => {
     updateMediaPlaybackState("paused");
     setCoverPlaying(false);
     setMiniPlaying(false);
+    updateMiniPlayer();
     if(audio.src) showToast("Не удалось загрузить аудиофайл");
 });
 
