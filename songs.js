@@ -125,6 +125,19 @@ const songs = [
         "cover": "covers/seven-frequencies.webp",
         "style": "Melodic Techno"
     },
+    {
+        "id": 63,
+        "order": 8,
+        "title": "Танцуй со мной",
+        "artist": "MaDen",
+        "album": "Семь частот",
+        "release": "2026-12-23",
+        "available": true,
+        "audio": "songs/Танцуй со мной.mp3",
+        "cover": "covers/seven-frequencies.webp",
+        "style": "Ethno House",
+        "bpm": 122
+    },
      {
         "id": 56,
          "order": 8,
