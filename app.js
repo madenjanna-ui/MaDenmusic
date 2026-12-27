@@ -24,38 +24,12 @@ window.addEventListener("storage", event => {
     if(event.key === "madenmusic_theme" || event.key === null) applyTheme(event.newValue);
 });
 
-const layoutButtons = [...document.querySelectorAll("[data-layout-choice]")];
-function applyLayout(layout, save = false){
-    const selected = layout === "compact" ? "compact" : "classic";
-    document.documentElement.dataset.layout = selected;
-    const dock = $("compactDock");
-    const nav = document.querySelector(".page-tabs");
-    const mini = $("miniPlayer");
-    if(selected === "compact"){
-        dock.hidden = false;
-        if(nav.parentElement !== dock) dock.append(mini, nav);
-    }else{
-        if(nav.parentElement === dock){
-            document.querySelector("main").prepend(nav);
-            dock.before(mini);
-        }
-        dock.hidden = true;
-    }
-    layoutButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.layoutChoice === selected)));
-    if(save){
-        try{
-            localStorage.setItem("madenmusic_layout", selected);
-            $("layoutStatus").textContent = selected === "compact" ? "Выбран компактный вид." : "Выбран классический вид.";
-        }catch{
-            $("layoutStatus").textContent = "Вид применён, но браузер не разрешает его сохранить.";
-        }
-    }
-}
-applyLayout(document.documentElement.dataset.layout);
-layoutButtons.forEach(button => button.addEventListener("click", () => applyLayout(button.dataset.layoutChoice, true)));
-window.addEventListener("storage", event => {
-    if(event.key === "madenmusic_layout" || event.key === null) applyLayout(event.newValue);
-});
+// Compact layout is the only layout.
+document.documentElement.dataset.layout = "compact";
+const compactDock = $("compactDock");
+compactDock.hidden = false;
+compactDock.append($("miniPlayer"), document.querySelector(".page-tabs"));
+try { localStorage.removeItem("madenmusic_layout"); } catch {}
 
 const aboutDialog = $("aboutDialog");
 const aboutOpen = $("aboutOpen");
@@ -355,11 +329,11 @@ function formatCompositionCount(count){
     return `${count} ${word}`;
 }
 
-function albumDetails(name){
+function albumDetails(name, showCount = true){
     const metadata = typeof albumMeta !== "undefined" ? albumMeta[name] : null;
     return {
         cover: ALBUM_COVERS[name] || metadata?.cover || songs.find((song) => song.album === name)?.cover || "",
-        subtitle: [metadata?.subtitle, formatCompositionCount(albumSongs(name).length)].filter(Boolean).join(" · ")
+        subtitle: [metadata?.subtitle, showCount ? formatCompositionCount(albumSongs(name).length) : ""].filter(Boolean).join(" · ")
     };
 }
 
@@ -515,15 +489,15 @@ function renderCatalog(){
     catalogCount.textContent = `${list.length} ${list.length === 1 ? "песня" : "песен"}`;
 }
 
-function createAlbumCard(name){
-    const details = albumDetails(name);
+function createAlbumCard(name, showCount = true){
+    const details = albumDetails(name, showCount);
     const button = document.createElement("button");
     button.className = "album-card";
     button.type = "button";
     button.innerHTML = `
         <div class="album-art"><img src="${escapeHTML(details.cover)}" alt="Альбом ${escapeHTML(name)}" loading="lazy"></div>
         <div class="album-name">${escapeHTML(name)}</div>
-        <div class="album-sub">${escapeHTML(details.subtitle)}</div>
+        ${details.subtitle ? `<div class="album-sub">${escapeHTML(details.subtitle)}</div>` : ""}
     `;
     button.addEventListener("click", () => openAlbum(name));
     return button;
@@ -531,18 +505,56 @@ function createAlbumCard(name){
 
 function renderAlbumGrid(container, names = albumNames()){
     container.replaceChildren();
-    names.forEach((name) => container.appendChild(createAlbumCard(name)));
+    names.forEach((name) => container.appendChild(createAlbumCard(name, container.id !== "relatedAlbums")));
 }
 
+// Hash routes work on GitHub Pages and stay intact through the name sign-in.
+let listenerReady = false;
+function albumHash(name){
+    return "#album=" + encodeURIComponent(name);
+}
+function setRoute(hash){
+    if(location.hash === hash) return;
+    history.pushState(null, "", location.pathname + location.search + hash);
+}
+function renderRoute(){
+    if(!listenerReady) return;
+    const hash = location.hash;
+    if(hash.startsWith("#album=")){
+        try {
+            const name = decodeURIComponent(hash.slice(7));
+            if(albumNames().includes(name)){
+                if(currentAlbum !== name || albumPage.classList.contains("hiddenPage")) openAlbum(name, false);
+                return;
+            }
+        } catch {}
+        history.replaceState(null, "", location.pathname + location.search);
+        showHome(false);
+    }else if(hash === "#albums") openAlbums(false);
+    else if(hash === "#songs") openCatalog(false, false);
+    else if(hash === "#favorites") openCatalog(true, false);
+    else showHome(false);
+}
+window.addEventListener("popstate", renderRoute);
+window.addEventListener("hashchange", renderRoute);
+window.addEventListener("maden:listener-ready", () => {
+    if(listenerReady) return;
+    listenerReady = true;
+    renderRoute();
+});
 function showPage(page){
     pages.forEach((item) => item.classList.toggle("hiddenPage", item !== page));
+    const isAlbum = page === albumPage;
+    document.body.classList.toggle("album-route", isAlbum);
+    if(!isAlbum) document.body.style.removeProperty("--album-cover");
 }
 
 function activateTab(tab){
     tabs.forEach((item) => item.classList.toggle("active", item === tab));
 }
 
-function showHome(){
+function showHome(updateURL = true){
+    if(updateURL) setRoute("");
     currentAlbum = null;
     favoritesOnly = false;
     search.value = "";
@@ -551,7 +563,8 @@ function showHome(){
     renderHome();
 }
 
-function openCatalog(showFavorites = false){
+function openCatalog(showFavorites = false, updateURL = true){
+    if(updateURL) setRoute(showFavorites ? "#favorites" : "#songs");
     currentAlbum = null;
     favoritesOnly = showFavorites;
     showPage(catalogPage);
@@ -559,15 +572,19 @@ function openCatalog(showFavorites = false){
     renderCatalog();
 }
 
-function openAlbums(){
+function openAlbums(updateURL = true){
+    if(updateURL) setRoute("#albums");
     currentAlbum = null;
     showPage(albumCatalogPage);
     activateTab(albumsTab);
     renderAlbumGrid(albumsList);
 }
 
-function openAlbum(name){
+function openAlbum(name, updateURL = true){
+    if(!albumNames().includes(name)) return;
+    if(updateURL) setRoute(albumHash(name));
     currentAlbum = name;
+    window.scrollTo(0, 0);
     lumeyaEntered = false;
 
     // Всегда очищаем повторно используемый контейнер до смены раздела.
@@ -580,6 +597,7 @@ function openAlbum(name){
     albumHeroCover.alt = `Обложка альбома ${name}`;
     albumTitle.textContent = name;
     albumSubtitle.textContent = details.subtitle;
+    document.body.style.setProperty("--album-cover", "url(" + JSON.stringify(new URL(details.cover, document.baseURI).href) + ")");
 
     showPage(albumPage);
     activateTab(albumsTab);
@@ -1058,6 +1076,18 @@ $("backHomeFromCatalog").addEventListener("click", showHome);
 $("backAlbums").addEventListener("click", openAlbums);
 $("playAllHome").addEventListener("click", () => startQueue(playableIndices(songs)));
 playAlbum.addEventListener("click", () => startQueue(playableIndices(albumSongs(currentAlbum))));
+$("shareAlbum").addEventListener("click", async () => {
+    if(!currentAlbum) return;
+    const title = currentAlbum;
+    const url = new URL(document.baseURI);
+    url.hash = albumHash(title);
+    if(navigator.share){
+        try { await navigator.share({title: title + " — MD·music", url: url.href}); return; }
+        catch(error){ if(error?.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url.href); showToast("Ссылка на альбом скопирована"); }
+    catch { window.prompt("Скопируйте ссылку на альбом:", url.href); }
+});
 lumeyaEnter.addEventListener("click", enterLumeya);
 songAlbum.addEventListener("click", () => {
     const song = songs[currentSong];
@@ -1216,7 +1246,7 @@ updateRepeatButton();
 setupMediaSession();
 window.addEventListener("online", scheduleAudioPrefetch);
 navigator.serviceWorker?.addEventListener("controllerchange", scheduleAudioPrefetch);
-showHome();
+showHome(false);
 document.addEventListener("visibilitychange", refreshHomeOnNewDay);
 setInterval(refreshHomeOnNewDay, 60000);
 player.classList.add("hidden");

@@ -1,5 +1,6 @@
 // MaDenMusic — каталог композиций. ID основных релизов отражает хронологию выпуска.
 const albumOrder = [
+    "По ту сторону очевидного",
     "Семь частот",
     "Пока горит огонь",
     "Его невидимые качества",
@@ -15,6 +16,7 @@ const albumOrder = [
 
 // Optional album release date: release: "YYYY-MM-DD". Otherwise the first playable track's release is used.
 const albumMeta = {
+    "По ту сторону очевидного": {"cover":"covers/beyond-obvious.webp","release":"2026-12-28"},
     "Семь частот": {
         "cover": "covers/seven-frequencies.webp",
         "subtitle": "Seven Frequencies",
@@ -53,6 +55,42 @@ const albumMeta = {
 };
 
 const songs = [
+    {
+        "id": 64,
+        "order": 1,
+        "title": "По ту сторону очевидного",
+        "audio": "songs/По ту сторону очевидного.mp3",
+        "style": "Psychedelic Alternative",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2026-12-28",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
+    {
+        "id": 65,
+        "order": 2,
+        "title": "Кто я?",
+        "audio": "songs/Кто я.mp3",
+        "style": "Alternative Trip-Hop",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2026-12-28",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
+    {
+        "id": 66,
+        "order": 3,
+        "title": "На обратной стороне времени",
+        "audio": "songs/На обратной стороне времени....mp3",
+        "style": "Atmospheric Alternative Rock",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2026-12-28",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
     {
         "id": 57,
         "order": 1,

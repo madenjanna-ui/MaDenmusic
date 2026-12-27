@@ -1327,3 +1327,35 @@ html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
     [data-layout="compact"] #compactDock .mini-player{gap:5px}
     [data-layout="compact"] #compactDock .mini-action{width:34px;flex-basis:34px}
 }
+
+/* Album atmosphere: a soft, cover-derived background with readable content. */
+body.album-route{isolation:isolate}
+body.album-route .background{overflow:hidden}
+body.album-route .background::before{
+    inset:-42px;opacity:1;
+    background-image:var(--album-cover,none);
+    background-position:center 28%;background-size:cover;
+    background-repeat:no-repeat;
+    filter:blur(48px) saturate(.9);transform:scale(1.08);
+}
+body.album-route .background::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,5,13,.40),rgba(5,5,13,.78) 48%,rgba(5,5,13,.97));
+}
+[data-theme="mist"] body.album-route .background::after{
+    background:linear-gradient(180deg,rgba(247,241,249,.67),rgba(247,241,249,.84) 55%,#f1edf5);
+}
+body.album-route .album-hero{
+    background:rgba(16,13,22,.53);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+}
+[data-theme="mist"] body.album-route .album-hero{background:rgba(255,252,255,.72)}
+.album-share-button{
+    display:inline-grid;place-items:center;vertical-align:middle;margin-left:8px;
+    width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
+    color:var(--text);background:var(--panel2);cursor:pointer;
+}
+.album-share-button svg{width:22px;height:22px}
+.album-share-button:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+#relatedAlbums .album-name:last-child{padding-bottom:13px}
+@media(max-width:410px){.album-share-button{width:42px;height:42px;margin-left:5px}.album-hero-info .album-play-button{min-height:42px;padding:0 .7rem;font-size:13px}}

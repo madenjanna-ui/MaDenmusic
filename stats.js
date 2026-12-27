@@ -102,6 +102,7 @@
         const share = profile ? profile.share : true;
         saveProfile(name, share);
         dialog.close();
+        window.dispatchEvent(new Event("maden:listener-ready"));
         if(profile.share) active();
     });
     input.addEventListener("input", () => input.setCustomValidity(""));
@@ -131,6 +132,8 @@
         newTrack(){ trackReported = false; },
         played
     });
-    if(profile) visit();
-    else openProfile();
+    if(profile){
+        visit();
+        window.dispatchEvent(new Event("maden:listener-ready"));
+    }else openProfile();
 })();
