@@ -711,7 +711,8 @@ function updatePlayerFavorite(){
     const song = songs[currentSong];
     if(!song) return;
     const active = isFavorite(song.id);
-    favoritePlayer.textContent = active ? "♥" : "♡";
+    favoritePlayer.innerHTML = heartSVG();
+    favoritePlayer.setAttribute("aria-pressed", String(active));
     favoritePlayer.classList.toggle("active", active);
     favoritePlayer.setAttribute("aria-label", active ? "Убрать из любимых" : "Добавить в любимые");
     const miniFavorite = $("miniFavorite");
@@ -737,10 +738,13 @@ function updatePlayerBackground(song){
     playerBg.style.backgroundImage = `url("${albumCover}")`;
 }
 
+function playbackIconMarkup(isPlaying){
+    return isPlaying
+        ? '<rect x="6.5" y="5" width="4" height="14" rx="1.35"/><rect x="13.5" y="5" width="4" height="14" rx="1.35"/>'
+        : '<path d="M8 5.8a1 1 0 0 1 1.5-.85l10 6.2a1 1 0 0 1 0 1.7l-10 6.2A1 1 0 0 1 8 18.2z"/>';
+}
 function setPlayIcon(isPlaying){
-    playIcon.innerHTML = isPlaying
-        ? '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>'
-        : '<path d="M8 5v14l11-7z"/>';
+    playIcon.innerHTML = playbackIconMarkup(isPlaying);
     playBtn.setAttribute("aria-label", isPlaying ? "Пауза" : "Воспроизвести");
 }
 
@@ -773,7 +777,7 @@ function updateMiniPlayer(){
     miniCover.alt = `Обложка: ${song.title}`;
     miniTitle.textContent = song.title;
     miniAlbum.textContent = song.album || song.artist || "MaDen";
-    miniPlay.textContent = audio.paused ? "▶" : "Ⅱ";
+    $("miniPlayIcon").innerHTML = playbackIconMarkup(!audio.paused && !audio.ended);
     miniPlay.setAttribute("aria-label", audio.paused ? "Воспроизвести" : "Пауза");
     miniPlayer.classList.remove("hidden-mini");
 }
@@ -1208,6 +1212,22 @@ closePlayer.addEventListener("click", () => {
     updateMiniPlayer();
 });
 miniOpen.addEventListener("click", () => player.classList.remove("hidden"));
+// Animate the artwork and track text, never the dock or its controls.
+let miniTrackAnimations = [];
+function animateMiniTrack(direction){
+    miniTrackAnimations.forEach(animation => animation.cancel());
+    miniTrackAnimations = [];
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const distance = direction === "next" ? 20 : -20;
+    for(const element of [miniCover, miniPlayer.querySelector(".mini-info")]){
+        if(!element?.animate) continue;
+        miniTrackAnimations.push(element.animate(
+            [{transform:`translateX(${distance}px)`, opacity:.3},
+             {transform:"translateX(0)", opacity:1}],
+            {duration:230, easing:"cubic-bezier(.2,.75,.2,1)"}
+        ));
+    }
+}
 // Horizontal swipes on the mini-player change the queue without opening a screen.
 let miniSwipe = null;
 let suppressMiniClickUntil = 0;
@@ -1240,7 +1260,10 @@ miniPlayer.addEventListener("pointerup", event => {
     suppressMiniClickUntil = performance.now() + 500;
     if(Math.abs(dx) < 48) return;
     const index = dx < 0 ? getNextIndex(true) : getPreviousIndex();
-    if(index >= 0 && index !== currentSong) openSong(index, !audio.paused && !audio.ended, null, false);
+    if(index >= 0 && index !== currentSong){
+        openSong(index, !audio.paused && !audio.ended, null, false);
+        if(currentSong === index) animateMiniTrack(dx < 0 ? "next" : "previous");
+    }
 });
 miniPlayer.addEventListener("click", event => {
     if(performance.now() >= suppressMiniClickUntil) return;
