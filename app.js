@@ -819,8 +819,8 @@ function ensureQueue(){
     }
 }
 
-function getNextIndex(){
-    if(repeatMode === "one" && currentSong >= 0) return currentSong;
+function getNextIndex(manual = false){
+    if(!manual && repeatMode === "one" && currentSong >= 0) return currentSong;
     ensureQueue();
     if(!currentQueue.length) return -1;
 
@@ -983,8 +983,8 @@ function setupMediaSession(){
         updateMediaPosition(true);
     });
     setMediaAction("nexttrack", () => {
-        const nextIndex = getNextIndex();
-        if(nextIndex >= 0) openSong(nextIndex, !audio.paused && !audio.ended);
+        const nextIndex = getNextIndex(true);
+        if(nextIndex >= 0) openSong(nextIndex, !audio.paused && !audio.ended, null, false);
     });
     setMediaAction("previoustrack", () => {
         if(audio.currentTime > 4){
@@ -993,7 +993,7 @@ function setupMediaSession(){
             return;
         }
         const previousIndex = getPreviousIndex();
-        if(previousIndex >= 0) openSong(previousIndex, !audio.paused && !audio.ended);
+        if(previousIndex >= 0) openSong(previousIndex, !audio.paused && !audio.ended, null, false);
     });
     setMediaAction("seekbackward", (details) => {
         audio.currentTime = Math.max(0, audio.currentTime - (details.seekOffset || 10));
@@ -1031,7 +1031,7 @@ async function openLyricsView(){
     if(songs[currentSong]?.id === requestedId) lyricsViewText.textContent = text;
 }
 
-async function openSong(index, autoPlay = false, queue = null){
+async function openSong(index, autoPlay = false, queue = null, showPlayer = true){
     const song = songs[index];
     if(!isPlayable(song)){
         showToast("🎵 Скоро будет");
@@ -1082,8 +1082,13 @@ async function openSong(index, autoPlay = false, queue = null){
     duration.textContent = "0:00";
     setPlayIcon(false);
     setCoverPlaying(false);
-    player.classList.remove("hidden");
-    lyricsView.classList.add("hidden");
+    if(showPlayer){
+        player.classList.remove("hidden");
+        lyricsView.classList.add("hidden");
+    }else if(!lyricsView.classList.contains("hidden")){
+        // Keep the lyrics screen open, but refresh it for the new track.
+        openLyricsView();
+    }
     updateMiniPlayer();
 
 }
@@ -1190,7 +1195,7 @@ $("miniFavorite").addEventListener("click", event => {
     if(songs[currentSong]) toggleFavorite(songs[currentSong].id);
 });
 nextBtn.addEventListener("click", () => {
-    const nextIndex = getNextIndex();
+    const nextIndex = getNextIndex(true);
     if(nextIndex >= 0) openSong(nextIndex, !audio.paused && !audio.ended);
 });
 prevBtn.addEventListener("click", () => {
@@ -1203,6 +1208,46 @@ closePlayer.addEventListener("click", () => {
     updateMiniPlayer();
 });
 miniOpen.addEventListener("click", () => player.classList.remove("hidden"));
+// Horizontal swipes on the mini-player change the queue without opening a screen.
+let miniSwipe = null;
+let suppressMiniClickUntil = 0;
+miniPlayer.addEventListener("pointerdown", event => {
+    if(!event.isPrimary){ miniSwipe = null; return; }
+    // A new intentional tap must not be swallowed by the previous swipe.
+    suppressMiniClickUntil = 0;
+    if(event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    miniSwipe = {id:event.pointerId, x:event.clientX, y:event.clientY, axis:null};
+});
+miniPlayer.addEventListener("pointermove", event => {
+    if(!miniSwipe || event.pointerId !== miniSwipe.id || miniSwipe.axis) return;
+    const dx = Math.abs(event.clientX - miniSwipe.x);
+    const dy = Math.abs(event.clientY - miniSwipe.y);
+    if(Math.max(dx, dy) < 12) return;
+    if(dx > dy * 1.35) miniSwipe.axis = "x";
+    else if(dy > dx * 1.35) miniSwipe.axis = "y";
+});
+miniPlayer.addEventListener("pointercancel", event => {
+    if(miniSwipe?.id === event.pointerId) miniSwipe = null;
+});
+miniPlayer.addEventListener("pointerup", event => {
+    if(!miniSwipe || event.pointerId !== miniSwipe.id) return;
+    const gesture = miniSwipe;
+    miniSwipe = null;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    if(gesture.axis === "y" || Math.abs(dx) < 12 || Math.abs(dx) <= Math.abs(dy) * 1.35) return;
+    // Suppress the synthesized click, including clicks on buttons inside the dock.
+    suppressMiniClickUntil = performance.now() + 500;
+    if(Math.abs(dx) < 48) return;
+    const index = dx < 0 ? getNextIndex(true) : getPreviousIndex();
+    if(index >= 0 && index !== currentSong) openSong(index, !audio.paused && !audio.ended, null, false);
+});
+miniPlayer.addEventListener("click", event => {
+    if(performance.now() >= suppressMiniClickUntil) return;
+    suppressMiniClickUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+}, true);
 miniPlayer.addEventListener("click", (event) => {
     if(event.target.closest("#miniPlay") || event.target.closest("#miniOpen")) return;
     player.classList.remove("hidden");
@@ -1268,7 +1313,7 @@ audio.addEventListener("seeked", () => {
 
 audio.addEventListener("ended", () => {
     const nextIndex = getNextIndex();
-    if(nextIndex >= 0) openSong(nextIndex, true);
+    if(nextIndex >= 0) openSong(nextIndex, true, null, false);
     else{
         setCoverPlaying(false);
         setMiniPlaying(false);

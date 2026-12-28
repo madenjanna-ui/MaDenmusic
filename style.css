@@ -1359,3 +1359,6 @@ body.album-route .album-hero{
 .album-share-button:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 #relatedAlbums .album-name:last-child{padding-bottom:13px}
 @media(max-width:410px){.album-share-button{width:42px;height:42px;margin-left:5px}.album-hero-info .album-play-button{min-height:42px;padding:0 .7rem;font-size:13px}}
+
+/* Keep vertical touch scrolling and pinch zoom, reserve horizontal swipes for mini-player tracks. */
+.mini-player{touch-action:pan-y pinch-zoom}
