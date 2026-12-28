@@ -21,6 +21,7 @@ try{
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <style>
+#aboutOpen.update-available{position:relative}#aboutOpen.update-available::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ce8cff;box-shadow:0 0 5px #ce8cff;pointer-events:none}
 /* Точечные дополнения MD·music 2.7. Основной дизайн остаётся в style.css. */
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .section-play-button,.album-play-button{display:inline-flex;align-items:center;justify-content:center;gap:.58rem;border:1px solid rgba(255,255,255,.18);color:#fff;background:linear-gradient(135deg,rgba(164,93,255,.96),rgba(92,54,214,.96));box-shadow:0 10px 28px rgba(100,54,214,.32),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
@@ -153,7 +154,7 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MD·music <span class="about-version">2.21.00</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.21.01</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
     <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button></section>

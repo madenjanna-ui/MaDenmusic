@@ -90,6 +90,69 @@ function waitForWorker(worker, target){
         check();
     });
 }
+// Check for a new shell without activating it or interrupting music.
+const UPDATE_CHECK_INTERVAL = 48 * 60 * 60 * 1000;
+const UPDATE_RETRY_INTERVAL = 15 * 60 * 1000;
+const UPDATE_CHECK_KEY = "madenmusic_last_update_check";
+let backgroundUpdate = null;
+let lastUpdateAttempt = 0;
+let lastSuccessfulCheck = 0;
+let pendingUpdateNotice = null;
+let noticedUpdate = null;
+function updateCheckTime(){
+    try { return Math.max(lastSuccessfulCheck, Number(localStorage.getItem(UPDATE_CHECK_KEY)) || 0); }
+    catch { return lastSuccessfulCheck; }
+}
+function rememberUpdateCheck(){
+    lastSuccessfulCheck = Date.now();
+    try { localStorage.setItem(UPDATE_CHECK_KEY, String(lastSuccessfulCheck)); } catch {}
+}
+function reportWaitingUpdate(registration){
+    if(!registration?.waiting) return;
+    pendingUpdateNotice = registration.waiting;
+    const button = $("aboutRefresh");
+    if(!button.disabled){
+        aboutOpen.classList.add("update-available");
+        aboutOpen.setAttribute("aria-label", "О MD·music — доступно обновление");
+        button.textContent = "↻ Доступно обновление MD·music";
+        $("aboutRefreshStatus").textContent = "Новая версия готова. Обновите приложение, когда удобно. Перезапуск остановит воспроизведение; любимые песни сохранены.";
+    }
+    if(document.visibilityState === "visible" && !$("listenerDialog").open && !button.disabled && noticedUpdate !== pendingUpdateNotice){
+        noticedUpdate = pendingUpdateNotice;
+        showToast("Доступно обновление MD·music (раздел ⓘ)");
+    }
+}
+let watchedRegistration = null;
+function watchUpdate(registration){
+    if(!registration || watchedRegistration === registration) return;
+    watchedRegistration = registration;
+    const observe = worker => {
+        if(!worker) return;
+        worker.addEventListener("statechange", () => {
+            if(worker.state === "installed") reportWaitingUpdate(registration);
+        });
+    };
+    registration.addEventListener("updatefound", () => observe(registration.installing));
+    observe(registration.installing);
+}
+async function checkUpdateInBackground(){
+    if(document.visibilityState !== "visible" || navigator.onLine === false || $("aboutRefresh").disabled || backgroundUpdate) return;
+    const now = Date.now();
+    backgroundUpdate = (async () => {
+        const registration = await boundedUpdate(registerMaDenWorker());
+        if(!registration) return;
+        watchUpdate(registration);
+        reportWaitingUpdate(registration);
+        if(registration.waiting || now - updateCheckTime() < UPDATE_CHECK_INTERVAL || now - lastUpdateAttempt < UPDATE_RETRY_INTERVAL) return;
+        lastUpdateAttempt = now;
+        await boundedUpdate(registration.update());
+        if(registration.installing) await waitForWorker(registration.installing, "installed");
+        rememberUpdateCheck();
+        reportWaitingUpdate(registration);
+    })();
+    try { await backgroundUpdate; } catch { /* Offline or temporary failure: try again later. */ }
+    finally { backgroundUpdate = null; }
+}
 registerMaDenWorker().catch(() => {
     $("aboutRefreshStatus").textContent = "Не удалось подготовить офлайн-запуск. Нажмите «Обновить MD·music», когда появится интернет.";
 });
@@ -108,8 +171,10 @@ $("aboutRefresh").addEventListener("click", async () => {
             status.textContent = "Для обновления и офлайн-запуска откройте приложение по HTTPS на GitHub Pages.";
             return;
         }
+        if(backgroundUpdate) await backgroundUpdate.catch(() => {});
         await boundedUpdate(registration.update());
         if(registration.installing) await waitForWorker(registration.installing, "installed");
+        rememberUpdateCheck();
         const waiting = registration.waiting;
         if(waiting){
             status.textContent = "Новая версия загружена. Обновляем приложение…";
@@ -1253,3 +1318,10 @@ player.classList.add("hidden");
 lyricsView.classList.add("hidden");
 miniPlayer.classList.add("hidden-mini");
 setMiniPlaying(false);
+
+// Timers do not wake a suspended iPhone; recheck when its app becomes visible.
+window.addEventListener("online", checkUpdateInBackground);
+document.addEventListener("visibilitychange", checkUpdateInBackground);
+window.addEventListener("maden:listener-ready", checkUpdateInBackground);
+setInterval(checkUpdateInBackground, UPDATE_RETRY_INTERVAL);
+checkUpdateInBackground();
