@@ -714,7 +714,7 @@ const songs = [
         "release": "2026-07-31",
         "album": "Мой ангел",
         "available": true,
-        "audio": "songs/Мой ангел.mp3",
+        "audio": "songs/Мой ангел.mp3",
         "cover": "covers/Together.png",
         "lyrics": "\nЗдесь будет текст песни \"Мой ангел\"\n"
     },
