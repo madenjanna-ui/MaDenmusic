@@ -18,12 +18,12 @@ const albumOrder = [
 const albumMeta = {
     "По ту сторону очевидного": {"cover":"covers/beyond-obvious.webp","release":"2026-12-28"},
     "Семь частот": {
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "subtitle": "Seven Frequencies",
         "release": "2026-12-21"
     },
     "Пока горит огонь": {
-        "cover": "covers/flame.webp"
+        "cover": "covers/flame-20261229.webp"
     },
     "Его невидимые качества": {
         "cover": "covers/Качества.webp"
@@ -112,7 +112,7 @@ const songs = [
         "release": "2026-12-21",
         "available": true,
         "audio": "songs/Вне гравитации.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "French House"
     },
     {
@@ -124,7 +124,7 @@ const songs = [
         "release": "2026-12-21",
         "available": true,
         "audio": "songs/На одной частоте.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Modern Disco"
     },
     {
@@ -136,7 +136,7 @@ const songs = [
         "release": "2026-12-21",
         "available": true,
         "audio": "songs/Магнит.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Funk Dance"
     },
     {
@@ -148,7 +148,7 @@ const songs = [
         "release": "2026-12-21",
         "available": true,
         "audio": "songs/Не выключай музыку.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Eurodance"
     },
     {
@@ -160,7 +160,7 @@ const songs = [
         "release": "2026-12-22",
         "available": true,
         "audio": "songs/Электричество.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Electronic Dance"
     },
     {
@@ -172,7 +172,7 @@ const songs = [
         "release": "2026-12-22",
         "available": true,
         "audio": "songs/Выше облаков.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Melodic Techno"
     },
     {
@@ -184,7 +184,7 @@ const songs = [
         "release": "2026-12-23",
         "available": true,
         "audio": "songs/Танцуй со мной.mp3",
-        "cover": "covers/seven-frequencies.webp",
+        "cover": "covers/seven-frequencies-no-maden.webp",
         "style": "Ethno House",
         "bpm": 122
     },
@@ -325,7 +325,7 @@ const songs = [
         "available": true,
         "audio": "songs/Just fire the flame.mp3",
         "style": "Dark Electronic / Downtempo",
-        "cover": "covers/flame.webp"
+        "cover": "covers/flame-20261229.webp"
     },
     {
         "order": 2,
