@@ -92,6 +92,18 @@ const songs = [
         "cover": "covers/beyond-obvious.webp"
     },
     {
+        "id": 67,
+        "order": 4,
+        "title": "Памяти звук",
+        "audio": "songs/Памяти звук (1).mp3",
+        "style": "Atmospheric Indie Rock / Grunge",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2026-12-29",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
+    {
         "id": 57,
         "order": 1,
         "title": "Вне гравитации",
