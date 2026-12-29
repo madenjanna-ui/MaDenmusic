@@ -642,7 +642,7 @@ const songs = [
         "release": "2026-08-05",
         "album": "Новый",
         "available": true,
-        "audio": "kofe.mp3",
+        "audio": "songs/Ты мой кофе.mp3",
         "cover": "covers/kofe.jpg",
         "lyrics": "\nЗдесь будет текст песни \"Ты мой кофе\"\n"
     },
