@@ -137,11 +137,13 @@ try{
     <button id="closePlayer" class="player-close" type="button" aria-label="Закрыть плеер"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <div class="player-inner">
         <div class="now-playing">Сейчас играет</div>
+        <div id="visualSwitch" class="visual-switch" role="group" aria-label="Вид проигрывателя" data-position="0"><span class="visual-switch-knob" aria-hidden="true"></span><button type="button" data-visual-mode="vinyl" aria-pressed="true">Винил</button><button type="button" data-visual-mode="spectrum" aria-pressed="false">Спектр</button><button type="button" data-visual-mode="radial" aria-pressed="false">Круг</button></div>
         <div id="turntable" class="turntable">
             <div class="vinyl-disc"><img id="cover" class="cover" src="" alt=""></div>
             <span class="vinyl-spindle" aria-hidden="true"></span>
             <svg class="tonearm" viewBox="0 0 100 100" aria-hidden="true"><g class="tonearm-moving"><path class="tonearm-shadow" d="M82 16 L82 52 L73 70"/><path class="tonearm-rod" d="M82 16 L82 52 L73 70"/><path class="tonearm-highlight" d="M81 17 L81 52 L72 69"/><path class="tonearm-head" d="M70 64 L78 68 L72 80 L65 76 Z"/><path class="tonearm-needle" d="M67 76 L65 80"/></g><circle class="tonearm-base" cx="82" cy="16" r="7"/><circle class="tonearm-pivot" cx="82" cy="16" r="3"/></svg>
         </div>
+        <div id="visualStage" class="visual-stage" hidden><canvas id="visualCanvas" width="400" height="400" aria-hidden="true"></canvas><img id="visualCover" class="visual-cover" alt="" draggable="false"><p id="visualStatus" class="visual-status" role="status"></p></div>
         <div class="track-head"><div class="track-title-row"><h2 id="songTitle">—</h2><button id="favoritePlayer" class="favorite-player" type="button" aria-label="Добавить в любимые" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 8.6c0 5-8.8 10-8.8 10s-8.8-5-8.8-10A4.6 4.6 0 0 1 12 5.7a4.6 4.6 0 0 1 8.8 2.9Z"/></svg></button></div><button id="songAlbum" class="song-album-link" type="button">Альбом</button></div>
         <div class="progress"><input id="progress" type="range" min="0" max="0" value="0" aria-label="Позиция песни"><div class="time"><span id="currentTime">0:00</span><span id="duration">0:00</span></div></div>
         <div class="player-controls-main"><button id="prev" class="skip-button" type="button" aria-label="Предыдущая песня"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.4" y="5" width="2.7" height="14" rx="1.15"/><path d="M18.8 5.9a1 1 0 0 1 1.5.85v10.5a1 1 0 0 1-1.5.85L9.4 12.85a1 1 0 0 1 0-1.7z"/></svg></button><button id="play" class="play-button" type="button" aria-label="Воспроизвести"><svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.8a1 1 0 0 1 1.5-.85l10 6.2a1 1 0 0 1 0 1.7l-10 6.2A1 1 0 0 1 8 18.2z"/></svg></button><button id="next" class="skip-button" type="button" aria-label="Следующая песня"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="16.9" y="5" width="2.7" height="14" rx="1.15"/><path d="M5.2 5.9a1 1 0 0 0-1.5.85v10.5a1 1 0 0 0 1.5.85l9.4-5.25a1 1 0 0 0 0-1.7z"/></svg></button></div>
@@ -154,7 +156,7 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MD·music <span class="about-version">2.21.07</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.22</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
     <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button></section>
@@ -205,6 +207,6 @@ try{
     </form>
 </dialog>
 <audio id="audio" preload="metadata" playsinline></audio>
-<script src="songs.js"></script><script src="lyrics.js"></script><script src="app.js"></script><script src="stats.js"></script>
+<script src="songs.js"></script><script src="lyrics.js"></script><script src="app.js"></script><script src="visualizer.js"></script><script src="stats.js"></script>
 </body>
 </html>
