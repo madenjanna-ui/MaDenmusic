@@ -90,7 +90,7 @@ button{
     top:0;
     z-index:50;
     padding:
-        calc(env(safe-area-inset-top) + 16px)
+        calc(var(--md-safe-top, env(safe-area-inset-top)) + 16px)
         18px
         14px;
     background:linear-gradient(180deg,rgba(5,5,13,.94),rgba(5,5,13,.70));
@@ -164,7 +164,7 @@ button{
 main{
     width:min(760px,100%);
     margin:auto;
-    padding:18px 16px calc(150px + env(safe-area-inset-bottom));
+    padding:18px 16px calc(150px + var(--md-safe-bottom, env(safe-area-inset-bottom)));
 }
 
 .page-tabs{
@@ -419,7 +419,7 @@ main{
     position:fixed;
     left:10px;
     right:10px;
-    bottom:calc(10px + env(safe-area-inset-bottom));
+    bottom:calc(10px + var(--md-safe-bottom, env(safe-area-inset-bottom)));
     z-index:80;
     min-height:68px;
     display:flex;
@@ -496,9 +496,9 @@ main{
     z-index:100;
     overflow-y:auto;
     padding:
-        calc(env(safe-area-inset-top) + 18px)
+        calc(var(--md-safe-top, env(safe-area-inset-top)) + 18px)
         18px
-        calc(env(safe-area-inset-bottom) + 34px);
+        calc(var(--md-safe-bottom, env(safe-area-inset-bottom)) + 34px);
     background:#05050d;
     isolation:isolate;
     transition:transform .35s ease,opacity .35s ease;
@@ -549,7 +549,7 @@ main{
 
 .player-close{
     position:absolute;
-    top:calc(env(safe-area-inset-top) + 18px);
+    top:calc(var(--md-safe-top, env(safe-area-inset-top)) + 18px);
     right:16px;
     width:56px;
     height:56px;
@@ -755,7 +755,7 @@ main{
 .toast{
     position:fixed;
     left:50%;
-    bottom:calc(92px + env(safe-area-inset-bottom));
+    bottom:calc(92px + var(--md-safe-bottom, env(safe-area-inset-bottom)));
     z-index:200;
     transform:translate(-50%,20px);
     padding:11px 15px;
@@ -820,7 +820,7 @@ main{
 .player-controls-main{display:flex;justify-content:center;align-items:center;gap:18px;margin:26px auto 14px}.player-controls-modes{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 auto 30px}
 .player-controls-modes .mode-button{width:auto;min-width:46px;padding:0 8px;border-radius:14px}.words-button{display:flex;align-items:center;gap:7px;color:#b5b4c6}.words-button span:last-child{font-size:12px;font-weight:700}.words-icon{font-size:20px;line-height:1}
 .player-controls-modes .mode-button:hover{background:rgba(255,255,255,.06);color:#fff}.player-controls-modes .mode-button.active{background:rgba(192,109,255,.1);border:1px solid rgba(192,109,255,.14)}
-.lyrics-view{position:fixed;inset:0;z-index:140;background:#08070f;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 30px)}.lyrics-view-top{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.lyrics-view-top h2{text-align:center}.lyrics-view-top .back-button{justify-self:start}.lyrics-view-card{width:min(760px,100%);margin:30px auto 0;padding:4px 8px 50px}.lyrics-view-card h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin-bottom:24px}.lyrics-view-card pre{white-space:pre-wrap;font:inherit;font-size:18px;line-height:1.85;color:#ececf3;margin:0}
+.lyrics-view{position:fixed;inset:0;z-index:140;background:#08070f;overflow-y:auto;padding:calc(var(--md-safe-top, env(safe-area-inset-top)) + 16px) 16px calc(var(--md-safe-bottom, env(safe-area-inset-bottom)) + 30px)}.lyrics-view-top{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.lyrics-view-top h2{text-align:center}.lyrics-view-top .back-button{justify-self:start}.lyrics-view-card{width:min(760px,100%);margin:30px auto 0;padding:4px 8px 50px}.lyrics-view-card h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin-bottom:24px}.lyrics-view-card pre{white-space:pre-wrap;font:inherit;font-size:18px;line-height:1.85;color:#ececf3;margin:0}
 .lumeya-welcome{margin-bottom:20px;padding:24px;border-radius:26px;background:radial-gradient(circle at 30% 20%,rgba(112,147,255,.13),transparent 42%),linear-gradient(145deg,rgba(21,25,42,.88),rgba(12,13,25,.8));border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 45px rgba(0,0,0,.24)}
 .lumeya-kicker{font-size:11px;letter-spacing:.18em;color:#c18aff;font-weight:800}.lumeya-welcome h2{margin-top:10px;font-size:clamp(28px,7vw,42px);line-height:1.04}.lumeya-welcome>p{max-width:62ch;margin-top:12px;color:#b8bac9;line-height:1.7}.lumeya-button{margin-top:18px;border:1px solid rgba(255,255,255,.12);padding:12px 16px;border-radius:999px;background:rgba(255,255,255,.06);color:#fff;font-weight:800}.lumeya-inside{margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08)}.lumeya-intro h3{font-size:23px}.lumeya-intro p{margin-top:7px;color:#999caf;line-height:1.55}.lumeya-dictionary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}.lumeya-word{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0 10px;align-items:center;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:#f3f3f7;overflow:hidden;transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .25s ease}.lumeya-word:hover{transform:translateY(-1px)}.lumeya-word span{font-weight:800;letter-spacing:.01em}.lumeya-word small{display:block;grid-column:1;max-height:0;opacity:0;transform:translateY(-5px);overflow:hidden;margin:0;color:#a8a9bb;font-size:11px;line-height:1.45;transition:max-height .42s ease,opacity .34s ease,transform .42s ease,margin-top .42s ease}.lumeya-word-arrow{grid-row:1/3;grid-column:2;color:#c58cff;font-size:18px;transition:transform .35s ease,color .35s ease}.lumeya-word.open{border-color:rgba(196,111,255,.24);background:linear-gradient(135deg,rgba(196,111,255,.08),rgba(123,91,255,.045));box-shadow:0 8px 24px rgba(83,54,125,.14)}.lumeya-word.open small{max-height:60px;opacity:1;transform:translateY(0);margin-top:5px}.lumeya-word.open .lumeya-word-arrow{transform:rotate(45deg);color:#e2baff}
 @media(max-width:600px){.album-grid{grid-template-columns:1fr 1fr;gap:11px}.album-hero{align-items:flex-start}.album-hero img{width:118px;height:118px}.album-hero-info h2{font-size:24px}.player-controls-modes{gap:8px}.player-controls-modes .mode-button{min-width:44px}.words-button span:last-child{font-size:11px}.lumeya-dictionary{grid-template-columns:1fr}}
@@ -907,7 +907,7 @@ main{
     outline-offset:3px;
 }
 .song-description{font-size:17px;line-height:1.58}
-.player-inner{width:min(100%,600px);padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.player-inner{width:min(100%,600px);padding-bottom:max(6px,var(--md-safe-bottom, env(safe-area-inset-bottom)))}
 .now-playing{margin-bottom:clamp(8px,2.5vh,18px);font-size:15px;letter-spacing:.035em}
 .turntable{width:min(100%,min(430px,52vh));margin-top:0;margin-bottom:clamp(12px,3vh,24px)}
 .player-controls-main{gap:clamp(14px,4vw,22px);margin-top:clamp(16px,3vh,26px);margin-bottom:12px}
@@ -1269,11 +1269,11 @@ html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .preview-classic i:first-child{height:5px;border:0;border-bottom:2px solid var(--purple);border-radius:0}
 .preview-compact i{height:5px;border:0;border-bottom:1px solid var(--muted);border-radius:0}
 .preview-compact b{display:block;height:11px;margin-top:auto;background:var(--purple);border-radius:3px;opacity:.75}
-[data-layout="compact"] main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-[data-layout="compact"].has-track main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+[data-layout="compact"] main{padding-bottom:calc(86px + var(--md-safe-bottom, env(safe-area-inset-bottom)))}
+[data-layout="compact"].has-track main{padding-bottom:calc(160px + var(--md-safe-bottom, env(safe-area-inset-bottom)))}
 [data-layout="compact"] #compactDock:not([hidden]){
     position:fixed;z-index:80;left:50%;bottom:0;transform:translateX(-50%);
-    width:min(760px,100%);padding:6px 10px max(6px,env(safe-area-inset-bottom));
+    width:min(760px,100%);padding:6px 10px max(6px,var(--md-safe-bottom, env(safe-area-inset-bottom)));
     background:#161320;border:1px solid rgba(210,180,255,.15);border-bottom:0;border-radius:20px 20px 0 0;
     box-shadow:0 -6px 30px rgba(0,0,0,.2);
 }
@@ -1479,3 +1479,28 @@ body.album-route .album-hero{
     .visual-switch{margin-bottom:5px}
 }
 @media(prefers-reduced-motion:reduce){.visual-switch-knob{transition:none}}
+
+/* Telegram fullscreen: reserve both native device and Telegram UI insets. */
+html[data-telegram-fullscreen="true"]{
+    --md-safe-top:max(env(safe-area-inset-top,0px), calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
+    --md-safe-bottom:max(env(safe-area-inset-bottom,0px), calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)));
+    --md-safe-left:max(env(safe-area-inset-left,0px), calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px)));
+    --md-safe-right:max(env(safe-area-inset-right,0px), calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)));
+}
+html[data-telegram-fullscreen="true"] :is(.site-header,.player){
+    padding-left:calc(18px + var(--md-safe-left));padding-right:calc(18px + var(--md-safe-right));
+}
+html[data-telegram-fullscreen="true"] :is(main,.lyrics-view){
+    padding-left:calc(16px + var(--md-safe-left));padding-right:calc(16px + var(--md-safe-right));
+}
+html[data-telegram-fullscreen="true"] .player-close{right:calc(16px + var(--md-safe-right))}
+html[data-telegram-fullscreen="true"][data-layout="compact"] #compactDock:not([hidden]){
+    left:var(--md-safe-left);right:var(--md-safe-right);width:auto;max-width:760px;margin-inline:auto;transform:none;
+}
+html[data-telegram-fullscreen="true"] :is(.about-dialog,.listener-dialog){
+    inset:var(--md-safe-top) var(--md-safe-right) var(--md-safe-bottom) var(--md-safe-left);
+    max-height:calc(100dvh - var(--md-safe-top) - var(--md-safe-bottom) - 28px);
+    width:min(520px,calc(100% - var(--md-safe-left) - var(--md-safe-right) - 28px));
+}
+html[data-telegram-fullscreen="true"] .listener-dialog{width:min(440px,calc(100% - var(--md-safe-left) - var(--md-safe-right) - 30px))}
+#telegramScreenSettings[hidden],#telegramFullscreenStatus[hidden]{display:none}
