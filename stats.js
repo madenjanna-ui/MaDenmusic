@@ -1,8 +1,17 @@
 // MD·music — Name sign-in defaults to disclosed statistics; preferences are retained.
-(() => {
+(async () => {
     "use strict";
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbyG08oCB3VfNL30jTh7YMvG0GRvzhzv2NXF95-uRSbYOwHBF3361bIjfvO2LCrL7vPT_A/exec";
-    const KEY = "madenmusic_listener_v1";
+    const telegramLaunch = !!window.MaDenTelegramBridge;
+    const bridge = telegramLaunch ? await window.MaDenTelegramBridge : null;
+    // Unverified Telegram data is only a local display-name hint, never authentication.
+    const user = bridge?.initData ? bridge.initDataUnsafe?.user : null;
+    const telegramName = typeof user?.first_name === "string" ? user.first_name.trim().slice(0,48) : "";
+    const account = Number.isSafeInteger(user?.id) && user.id > 0 ? String(user.id) : "";
+    // Separate local profiles by Telegram account, never transmit the Telegram ID.
+    const KEY = telegramLaunch
+        ? "madenmusic_telegram_listener_v1:" + (account || "guest")
+        : "madenmusic_listener_v1";
     const byId = id => document.getElementById(id);
     const dialog = byId("listenerDialog");
     const form = byId("listenerForm");
@@ -68,6 +77,8 @@
     }
     function openProfile(){
         byId("listenerEntryNotice").hidden = !!profile;
+        if(telegramLaunch) byId("listenerEntryNotice").textContent =
+            "Статистика выключена по умолчанию. Включить её можно в разделе «О MD·music».";
         input.value = profile?.name || "";
         close.hidden = !profile;
         byId("listenerTitle").textContent = profile ? "Профиль слушателя" : "MD·music";
@@ -85,6 +96,14 @@
         updateStatus();
     }
     profile = readProfile();
+    if(telegramLaunch){
+        byId("listenerDataInfo").textContent =
+            "Статистика для нового профиля Telegram выключена по умолчанию. Если включить её, имя, случайный ID устройства, посещения и прослушивания будут передаваться владельцу MD·music в Google Таблицу. Telegram ID не передаётся. Отключение не удаляет прежние записи.";
+        if(!profile && account && telegramName) saveProfile(telegramName, false);
+        if(bridge){
+            try { bridge.ready(); bridge.expand(); } catch {}
+        }
+    }
     updateStatus();
     statsToggle.addEventListener("click", () => {
         if(!profile) return;
@@ -99,7 +118,7 @@
             input.reportValidity();
             return;
         }
-        const share = profile ? profile.share : true;
+        const share = profile ? profile.share : !telegramLaunch;
         saveProfile(name, share);
         dialog.close();
         window.dispatchEvent(new Event("maden:listener-ready"));

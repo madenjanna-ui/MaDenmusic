@@ -8,6 +8,31 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MD·music">
 <script>
+// Load the Telegram bridge only inside a Telegram launch; keep normal/PWA startup independent.
+(() => {
+    const sessionKey = "madenmusic_telegram_session";
+    let launched = /(?:^|[?#&])tgWebApp(?:Data|Version|Platform)=/.test(location.hash + "&" + location.search);
+    try {
+        if(launched) sessionStorage.setItem(sessionKey, "1");
+        else launched = sessionStorage.getItem(sessionKey) === "1";
+    } catch {}
+    if(!launched) return;
+    window.MaDenTelegramBridge = new Promise(resolve => {
+        const script = document.createElement("script");
+        script.src = "https://telegram.org/js/telegram-web-app.js?65";
+        script.async = true;
+        const deadline = setTimeout(() => resolve(null), 2500);
+        const finish = () => {
+            clearTimeout(deadline);
+            resolve(window.Telegram?.WebApp || null);
+        };
+        script.onload = finish;
+        script.onerror = finish;
+        document.head.appendChild(script);
+    });
+})();
+</script>
+<script>
 // Apply the saved palette before the first paint.
 try{
     const theme = localStorage.getItem("madenmusic_theme") === "mist" ? "mist" : "midnight";
@@ -156,7 +181,7 @@ try{
 <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
     <div class="about-heading"><span class="about-mark" aria-hidden="true">♪</span><button id="aboutClose" class="about-close" type="button" aria-label="Закрыть окно" autofocus>×</button></div>
     <p class="about-kicker">МУЗЫКАЛЬНЫЙ ПРОЕКТ MADEN</p>
-    <h2 id="aboutTitle">MD·music <span class="about-version">2.22</span></h2>
+    <h2 id="aboutTitle">MD·music <span class="about-version">2.23</span></h2>
     <p class="about-intro">Все истории — в музыке.</p>
     <section class="about-section"><h3 id="themeLabel">Оформление</h3><div class="theme-options" role="group" aria-labelledby="themeLabel"><button type="button" data-theme-choice="midnight" aria-pressed="true"><span class="theme-swatch swatch-midnight" aria-hidden="true"></span>Midnight<small>Тёмная</small></button><button type="button" data-theme-choice="mist" aria-pressed="false"><span class="theme-swatch swatch-mist" aria-hidden="true"></span>Mist<small>Дымчато-лиловая</small></button></div><p id="themeStatus" class="theme-status" role="status"></p></section>
     <section class="about-section listener-section"><h3>Профиль слушателя</h3><p id="listenerStatus">Имя не указано.</p><button type="button" id="listenerEdit" class="listener-secondary">Изменить имя</button></section>
