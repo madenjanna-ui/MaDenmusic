@@ -4,11 +4,12 @@
     const ENDPOINT = "https://script.google.com/macros/s/AKfycbyG08oCB3VfNL30jTh7YMvG0GRvzhzv2NXF95-uRSbYOwHBF3361bIjfvO2LCrL7vPT_A/exec";
     const telegramLaunch = !!window.MaDenTelegramBridge;
     const bridge = telegramLaunch ? await window.MaDenTelegramBridge : null;
-    // Unverified Telegram data is only a local display-name hint, never authentication.
+    // Unverified Telegram data is used only for listener analytics/display, never authentication.
     const user = bridge?.initData ? bridge.initDataUnsafe?.user : null;
     const telegramName = typeof user?.first_name === "string" ? user.first_name.trim().slice(0,48) : "";
     const account = Number.isSafeInteger(user?.id) && user.id > 0 ? String(user.id) : "";
-    // Separate local profiles by Telegram account, never transmit the Telegram ID.
+    // Separate local profiles by Telegram account; the ID is used for analytics only when enabled.
+    const telegramStatsId = account ? "telegram-user-id-" + account : "";
     const KEY = telegramLaunch
         ? "madenmusic_telegram_listener_v1:" + (account || "guest")
         : "madenmusic_listener_v1";
@@ -18,12 +19,14 @@
     const input = byId("listenerName");
     const statsToggle = byId("listenerStatsToggle");
     const close = byId("listenerClose");
+    const skipStats = byId("listenerSkipStats");
     const status = byId("listenerStatus");
     const edit = byId("listenerEdit");
     const audio = byId("audio");
     let profile = null;
     let visitSent = false;
     let trackReported = false;
+    let pendingTelegramNotice = false;
 
     function readProfile(){
         try {
@@ -46,7 +49,7 @@
         statsToggle.textContent = profile?.share ? "Отключить статистику" : "Включить статистику";
     }
     function transmit(event, song = ""){
-        if(!profile?.share || !profile.id || navigator.onLine === false) return false;
+        if(pendingTelegramNotice || !profile?.share || !profile.id || navigator.onLine === false) return false;
         try {
             // Apps Script accepts simple POSTs. No response is exposed to this origin.
             // Do not block playback or retry an ambiguous response (it might have been recorded).
@@ -57,7 +60,7 @@
                 cache:"no-store",
                 keepalive:true,
                 headers:{"Content-Type":"text/plain;charset=UTF-8"},
-                body:JSON.stringify({event,id:profile.id,name:profile.name,song})
+                body:JSON.stringify({event,id:profile.id,name:profile.name,song,...(account && profile.id === telegramStatsId ? {telegramId:account} : {})})
             }).catch(() => {});
             return true;
         } catch { return false; }
@@ -76,18 +79,20 @@
         if(transmit("play", String(song.title).slice(0,120))) trackReported = true;
     }
     function openProfile(){
-        byId("listenerEntryNotice").hidden = !!profile;
-        if(telegramLaunch) byId("listenerEntryNotice").textContent =
-            "Статистика выключена по умолчанию. Включить её можно в разделе «О MD·music».";
-        input.value = profile?.name || "";
-        close.hidden = !profile;
-        byId("listenerTitle").textContent = profile ? "Профиль слушателя" : "MD·music";
-        byId("listenerSubmit").textContent = profile ? "Сохранить" : "Войти";
+        byId("listenerEntryNotice").hidden = !!profile && !pendingTelegramNotice;
+        if(telegramLaunch) byId("listenerEntryNotice").textContent = account
+            ? "Статистика включена по умолчанию: имя, Telegram ID, посещения и прослушивания передаются владельцу MD·music. Можно продолжить без статистики или отключить её позже в разделе «О MD·music»."
+            : "Статистика включена по умолчанию. Отключить её можно в разделе «О MD·music».";
+        input.value = profile?.name || telegramName || "";
+        close.hidden = !profile || pendingTelegramNotice;
+        skipStats.hidden = !telegramLaunch || (!!profile && !pendingTelegramNotice);
+        byId("listenerTitle").textContent = pendingTelegramNotice ? "MD·music" : profile ? "Профиль слушателя" : "MD·music";
+        byId("listenerSubmit").textContent = pendingTelegramNotice ? "Продолжить" : profile ? "Сохранить" : "Войти";
         input.setCustomValidity("");
         if(!dialog.open) dialog.showModal();
     }
     function saveProfile(name, share){
-        let id = profile?.id || "";
+        let id = telegramStatsId || profile?.id || "";
         if(share && !/^[a-zA-Z0-9-]{16,80}$/.test(id)){
             try { id = makeId(); } catch { id = ""; }
         }
@@ -97,9 +102,10 @@
     }
     profile = readProfile();
     if(telegramLaunch){
-        byId("listenerDataInfo").textContent =
-            "Статистика для нового профиля Telegram выключена по умолчанию. Если включить её, имя, случайный ID устройства, посещения и прослушивания будут передаваться владельцу MD·music в Google Таблицу. Telegram ID не передаётся. Отключение не удаляет прежние записи.";
-        if(!profile && account && telegramName) saveProfile(telegramName, false);
+        byId("listenerDataInfo").textContent = account
+            ? "При включённой статистике имя, Telegram ID, посещения и прослушивания передаются владельцу MD·music в Google Таблицу. Отключение не удаляет прежние записи."
+            : "При включённой статистике имя, случайный ID устройства, посещения и прослушивания передаются владельцу MD·music в Google Таблицу. Отключение не удаляет прежние записи.";
+        pendingTelegramNotice = !profile || (!!account && profile.share && profile.id !== telegramStatsId);
         if(bridge){
             try { bridge.ready(); bridge.expand(); } catch {}
         }
@@ -118,15 +124,23 @@
             input.reportValidity();
             return;
         }
-        const share = profile ? profile.share : !telegramLaunch;
+        const share = pendingTelegramNotice || !profile ? true : profile.share;
+        pendingTelegramNotice = false;
         saveProfile(name, share);
         dialog.close();
         window.dispatchEvent(new Event("maden:listener-ready"));
         if(profile.share) active();
     });
+    skipStats.addEventListener("click", () => {
+        const name = input.value.trim().slice(0,48) || telegramName || "Слушатель";
+        pendingTelegramNotice = false;
+        saveProfile(name, false);
+        dialog.close();
+        window.dispatchEvent(new Event("maden:listener-ready"));
+    });
     input.addEventListener("input", () => input.setCustomValidity(""));
-    dialog.addEventListener("cancel", e => { if(!profile) e.preventDefault(); });
-    close.addEventListener("click", () => { if(profile) dialog.close(); });
+    dialog.addEventListener("cancel", e => { if(!profile || pendingTelegramNotice) e.preventDefault(); });
+    close.addEventListener("click", () => { if(profile && !pendingTelegramNotice) dialog.close(); });
     edit.addEventListener("click", () => {
         const about = byId("aboutDialog");
         if(about.open) about.close();
@@ -151,7 +165,7 @@
         newTrack(){ trackReported = false; },
         played
     });
-    if(profile){
+    if(profile && !pendingTelegramNotice){
         visit();
         window.dispatchEvent(new Event("maden:listener-ready"));
     }else openProfile();
