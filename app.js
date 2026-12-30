@@ -32,6 +32,13 @@ compactDock.append($("miniPlayer"), document.querySelector(".page-tabs"));
 try { localStorage.removeItem("madenmusic_layout"); } catch {}
 
 const aboutDialog = $("aboutDialog");
+const subscribeLink = $("telegramSubscribe");
+subscribeLink?.addEventListener("click", event => {
+    const bridge = window.Telegram?.WebApp;
+    if(bridge?.initData && typeof bridge.openTelegramLink === "function"){
+        try { bridge.openTelegramLink(subscribeLink.href); event.preventDefault(); } catch {}
+    }
+});
 const aboutOpen = $("aboutOpen");
 aboutOpen.addEventListener("click", () => {
     if(aboutDialog.open) return;
@@ -585,7 +592,16 @@ function setRoute(hash){
 function renderRoute(){
     if(!listenerReady) return;
     const hash = location.hash;
-    if(hash.startsWith("#album=")){
+    if(/^#track=\d+$/.test(hash)){
+        const index = songs.findIndex(song => String(song.id) === hash.slice(7) && isPlayable(song));
+        if(index >= 0){
+            showHome(false);
+            openSong(index, false);
+            return;
+        }
+        history.replaceState(null, "", location.pathname + location.search);
+        showHome(false);
+    }else if(hash.startsWith("#album=")){
         try {
             const name = decodeURIComponent(hash.slice(7));
             if(albumNames().includes(name)){
@@ -605,6 +621,11 @@ window.addEventListener("hashchange", renderRoute);
 window.addEventListener("maden:listener-ready", () => {
     if(listenerReady) return;
     listenerReady = true;
+    const start = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+    if(typeof start === "string" && /^track_\d+$/.test(start) &&
+       (!location.hash || /(?:^|[#&])tgWebAppData=/.test(location.hash))){
+        history.replaceState(null, "", location.pathname + location.search + "#track=" + start.slice(6));
+    }
     renderRoute();
 });
 function showPage(page){
