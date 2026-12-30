@@ -19,7 +19,6 @@
     const input = byId("listenerName");
     const statsToggle = byId("listenerStatsToggle");
     const close = byId("listenerClose");
-    const skipStats = byId("listenerSkipStats");
     const status = byId("listenerStatus");
     const edit = byId("listenerEdit");
     const audio = byId("audio");
@@ -81,11 +80,10 @@
     function openProfile(){
         byId("listenerEntryNotice").hidden = !!profile && !pendingTelegramNotice;
         if(telegramLaunch) byId("listenerEntryNotice").textContent = account
-            ? "Статистика включена по умолчанию: имя, Telegram ID, посещения и прослушивания передаются владельцу MD·music. Можно продолжить без статистики или отключить её позже в разделе «О MD·music»."
+            ? "Статистика включена по умолчанию: имя, Telegram ID, посещения и прослушивания передаются владельцу MD·music. Отключить её можно в разделе «О MD·music»."
             : "Статистика включена по умолчанию. Отключить её можно в разделе «О MD·music».";
         input.value = profile?.name || telegramName || "";
         close.hidden = !profile || pendingTelegramNotice;
-        skipStats.hidden = !telegramLaunch || (!!profile && !pendingTelegramNotice);
         byId("listenerTitle").textContent = pendingTelegramNotice ? "MD·music" : profile ? "Профиль слушателя" : "MD·music";
         byId("listenerSubmit").textContent = pendingTelegramNotice ? "Продолжить" : profile ? "Сохранить" : "Войти";
         input.setCustomValidity("");
@@ -176,13 +174,6 @@
         dialog.close();
         window.dispatchEvent(new Event("maden:listener-ready"));
         if(profile.share) active();
-    });
-    skipStats.addEventListener("click", () => {
-        const name = input.value.trim().slice(0,48) || telegramName || "Слушатель";
-        pendingTelegramNotice = false;
-        saveProfile(name, false);
-        dialog.close();
-        window.dispatchEvent(new Event("maden:listener-ready"));
     });
     input.addEventListener("input", () => input.setCustomValidity(""));
     dialog.addEventListener("cancel", e => { if(!profile || pendingTelegramNotice) e.preventDefault(); });
