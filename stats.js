@@ -100,6 +100,52 @@
         try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch {}
         updateStatus();
     }
+    function setupTelegramScreen(bridge){
+        try { bridge.ready(); } catch {}
+        try { bridge.expand(); } catch {}
+        if(!bridge.initData || typeof bridge.requestFullscreen !== "function" ||
+            typeof bridge.exitFullscreen !== "function" || !bridge.isVersionAtLeast?.("8.0")) return;
+        const section = byId("telegramScreenSettings");
+        const button = byId("telegramFullscreenToggle");
+        const message = byId("telegramFullscreenStatus");
+        const root = document.documentElement;
+        const preferenceKey = "madenmusic_telegram_fullscreen";
+        let wantsFullscreen = true;
+        try { wantsFullscreen = localStorage.getItem(preferenceKey) !== "off"; } catch {}
+        function sync(){
+            const full = bridge.isFullscreen === true;
+            root.dataset.telegramFullscreen = String(full);
+            button.textContent = full ? "Выйти из полноэкранного режима" : "На весь экран";
+            button.setAttribute("aria-pressed", String(full));
+            try { bridge.setHeaderColor(root.dataset.theme === "mist" ? "#f1edf5" : "#070611"); } catch {}
+        }
+        function fail(){
+            sync();
+            message.hidden = false;
+            message.textContent = "Полноэкранный режим недоступен. Обычный режим остаётся доступен.";
+        }
+        function request(full){
+            message.hidden = true;
+            try {
+                if(full && !bridge.isFullscreen) bridge.requestFullscreen();
+                else if(!full && bridge.isFullscreen) bridge.exitFullscreen();
+            } catch { fail(); }
+        }
+        section.hidden = false;
+        bridge.onEvent?.("fullscreenChanged", () => { message.hidden = true; sync(); });
+        bridge.onEvent?.("fullscreenFailed", fail);
+        button.addEventListener("click", () => {
+            wantsFullscreen = !bridge.isFullscreen;
+            try { localStorage.setItem(preferenceKey, wantsFullscreen ? "on" : "off"); } catch {}
+            request(wantsFullscreen);
+        });
+        if(typeof MutationObserver === "function"){
+            new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+        }
+        sync();
+        if(wantsFullscreen) request(true);
+    }
+
     profile = readProfile();
     if(telegramLaunch){
         byId("listenerDataInfo").textContent = account
@@ -107,7 +153,7 @@
             : "При включённой статистике имя, случайный ID устройства, посещения и прослушивания передаются владельцу MD·music в Google Таблицу. Отключение не удаляет прежние записи.";
         pendingTelegramNotice = !profile || (!!account && profile.share && profile.id !== telegramStatsId);
         if(bridge){
-            try { bridge.ready(); bridge.expand(); } catch {}
+            setupTelegramScreen(bridge);
         }
     }
     updateStatus();
