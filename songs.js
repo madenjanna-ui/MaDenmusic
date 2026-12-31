@@ -104,6 +104,18 @@ const songs = [
         "cover": "covers/beyond-obvious.webp"
     },
     {
+        "id": 68,
+        "order": 5,
+        "title": "Вне алгоритма",
+        "audio": "songs/Вне алгоритма.mp3",
+        "style": "Atmospheric Alternative / Indietronica",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2026-12-31",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
+    {
         "id": 57,
         "order": 1,
         "title": "Вне гравитации",
