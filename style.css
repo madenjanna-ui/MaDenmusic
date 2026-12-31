@@ -1482,10 +1482,10 @@ body.album-route .album-hero{
 
 /* Telegram fullscreen: reserve both native device and Telegram UI insets. */
 html[data-telegram-fullscreen="true"]{
-    --md-safe-top:max(env(safe-area-inset-top,0px), calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
-    --md-safe-bottom:max(env(safe-area-inset-bottom,0px), calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)));
-    --md-safe-left:max(env(safe-area-inset-left,0px), calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px)));
-    --md-safe-right:max(env(safe-area-inset-right,0px), calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)));
+    --md-safe-top:max(env(safe-area-inset-top,0px), calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)), var(--md-tg-top,0px), var(--md-tg-top-floor,0px));
+    --md-safe-bottom:max(env(safe-area-inset-bottom,0px), calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)), var(--md-tg-bottom,0px), var(--md-tg-bottom-floor,0px));
+    --md-safe-left:max(env(safe-area-inset-left,0px), calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px)), var(--md-tg-left,0px), var(--md-tg-left-floor,0px));
+    --md-safe-right:max(env(safe-area-inset-right,0px), calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)), var(--md-tg-right,0px), var(--md-tg-right-floor,0px));
 }
 html[data-telegram-fullscreen="true"] :is(.site-header,.player){
     padding-left:calc(18px + var(--md-safe-left));padding-right:calc(18px + var(--md-safe-right));
@@ -1504,3 +1504,41 @@ html[data-telegram-fullscreen="true"] :is(.about-dialog,.listener-dialog){
 }
 html[data-telegram-fullscreen="true"] .listener-dialog{width:min(440px,calc(100% - var(--md-safe-left) - var(--md-safe-right) - 30px))}
 #telegramScreenSettings[hidden],#telegramFullscreenStatus[hidden]{display:none}
+
+/* Telegram iOS fullscreen controls sit over the webview. Reserve a conservative
+   mobile fallback even while the native safe-area values are still zero. */
+html[data-telegram-fullscreen="true"][data-telegram-platform="ios"]{
+    --md-tg-top-floor:86px;
+    --md-tg-bottom-floor:24px;
+}
+html[data-telegram-fullscreen="true"][data-telegram-platform="android"]{
+    --md-tg-top-floor:68px;
+    --md-tg-bottom-floor:16px;
+}
+@media(orientation:landscape){
+    html[data-telegram-fullscreen="true"][data-telegram-platform="ios"],
+    html[data-telegram-fullscreen="true"][data-telegram-platform="android"]{
+        --md-tg-top-floor:54px;
+    }
+}
+html[data-telegram-fullscreen="true"] #player{
+    padding-top:calc(var(--md-safe-top) + 8px);
+    padding-bottom:calc(var(--md-safe-bottom) + 12px);
+}
+html[data-telegram-fullscreen="true"] #player .player-inner{min-height:0;padding-bottom:0}
+html[data-telegram-fullscreen="true"] #player .now-playing{
+    display:flex;align-items:center;min-height:44px;margin:0 56px 6px 4px;
+}
+html[data-telegram-fullscreen="true"] #player .player-close{
+    top:calc(var(--md-safe-top) + 8px);width:44px;height:44px;
+}
+html[data-telegram-fullscreen="true"] #player .visual-switch{margin:0 auto 5px}
+@media(max-width:520px) and (orientation:portrait){
+    html[data-telegram-fullscreen="true"] #player :is(.turntable,.visual-stage){
+        width:min(100%,390px,clamp(170px,calc(100dvh - var(--md-safe-top) - var(--md-safe-bottom) - 392px),390px));
+        margin:4px auto 8px;
+    }
+    html[data-telegram-fullscreen="true"] #player .progress{margin-top:14px}
+    html[data-telegram-fullscreen="true"] #player .player-controls-main{margin:12px auto 8px}
+    html[data-telegram-fullscreen="true"] #player .player-controls-modes{margin:0 auto 4px}
+}
