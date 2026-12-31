@@ -75,6 +75,12 @@ function registerMaDenWorker(){
     }
     return swRegistrationPromise;
 }
+// A unique navigation URL also refreshes Telegram/iOS WebViews without service workers.
+function reloadFreshPage(){
+    const url = new URL(location.href);
+    url.searchParams.set("md_refresh", String(Date.now()));
+    location.replace(url.href);
+}
 function boundedUpdate(promise){
     return new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("Update timeout")), 45000);
@@ -175,7 +181,8 @@ $("aboutRefresh").addEventListener("click", async () => {
     try{
         const registration = await boundedUpdate(registerMaDenWorker());
         if(!registration){
-            status.textContent = "Для обновления и офлайн-запуска откройте приложение по HTTPS на GitHub Pages.";
+            status.textContent = "Загружаем свежий каталог…";
+            reloadFreshPage();
             return;
         }
         if(backgroundUpdate) await backgroundUpdate.catch(() => {});
@@ -190,8 +197,14 @@ $("aboutRefresh").addEventListener("click", async () => {
             await activation;
         }
         // The active worker serves its complete versioned shell after reload.
-        window.location.reload();
+        reloadFreshPage();
     }catch(error){
+        // WebViews may expose the service-worker API but reject registration.
+        if(!navigator.serviceWorker?.controller){
+            status.textContent = "Загружаем свежий каталог…";
+            reloadFreshPage();
+            return;
+        }
         status.textContent = "Не удалось обновить приложение. Текущая версия и любимые песни сохранены. Попробуйте ещё раз при стабильном интернете.";
         console.warn("MD·music update:", error);
     }finally{
