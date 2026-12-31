@@ -508,9 +508,18 @@ function getNewSongs(){
         .sort((a, b) => new Date(b.release) - new Date(a.release));
 }
 
+// Home playback mirrors the visible latest-first list, followed by older tracks.
+function homePlaybackQueue(){
+    const latest = getNewSongs().filter(isPlayable);
+    const shown = new Set(latest.map(song => song.id));
+    const older = songs.filter(song => isPlayable(song) && !shown.has(song.id))
+        .sort((a,b) => new Date(b.release || 0) - new Date(a.release || 0));
+    return playableIndices([...latest,...older]);
+}
+
 let renderedHomeDay = null;
 function renderHome(){
-    const allPlayable = playableIndices(songs);
+    const allPlayable = homePlaybackQueue();
     const featured = getNewAlbums();
     const featuredSet = new Set(featured);
     newAlbumsSection.classList.toggle("hiddenPage", featured.length === 0);
@@ -1169,7 +1178,7 @@ favoritesTab.addEventListener("click", () => openCatalog(true));
 $("backHomeFromAlbums").addEventListener("click", showHome);
 $("backHomeFromCatalog").addEventListener("click", showHome);
 $("backAlbums").addEventListener("click", openAlbums);
-$("playAllHome").addEventListener("click", () => startQueue(playableIndices(songs)));
+$("playAllHome").addEventListener("click", () => startQueue(homePlaybackQueue()));
 playAlbum.addEventListener("click", () => startQueue(playableIndices(albumSongs(currentAlbum))));
 $("shareAlbum").addEventListener("click", async () => {
     if(!currentAlbum) return;
