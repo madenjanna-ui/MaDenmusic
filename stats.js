@@ -107,12 +107,24 @@
         const button = byId("telegramFullscreenToggle");
         const message = byId("telegramFullscreenStatus");
         const root = document.documentElement;
+        root.dataset.telegramPlatform = String(bridge.platform || "").toLowerCase();
         const preferenceKey = "madenmusic_telegram_fullscreen";
         let wantsFullscreen = true;
         try { wantsFullscreen = localStorage.getItem(preferenceKey) !== "off"; } catch {}
+        function syncInsets(){
+            // The SDK CSS variables can initially be zero in the iOS webview.
+            // Also read the numeric properties directly on every geometry change.
+            const safe = bridge.safeAreaInset || {};
+            const content = bridge.contentSafeAreaInset || {};
+            for(const side of ["top","right","bottom","left"]){
+                const n = v => Number.isFinite(Number(v)) ? Math.max(0,Number(v)) : 0;
+                root.style.setProperty("--md-tg-"+side, (n(safe[side])+n(content[side]))+"px");
+            }
+        }
         function sync(){
             const full = bridge.isFullscreen === true;
             root.dataset.telegramFullscreen = String(full);
+            syncInsets();
             button.textContent = full ? "Выйти из полноэкранного режима" : "На весь экран";
             button.setAttribute("aria-pressed", String(full));
             try { bridge.setHeaderColor(root.dataset.theme === "mist" ? "#f1edf5" : "#070611"); } catch {}
@@ -132,6 +144,9 @@
         section.hidden = false;
         bridge.onEvent?.("fullscreenChanged", () => { message.hidden = true; sync(); });
         bridge.onEvent?.("fullscreenFailed", fail);
+        bridge.onEvent?.("safeAreaChanged", syncInsets);
+        bridge.onEvent?.("contentSafeAreaChanged", syncInsets);
+        bridge.onEvent?.("viewportChanged", syncInsets);
         button.addEventListener("click", () => {
             wantsFullscreen = !bridge.isFullscreen;
             try { localStorage.setItem(preferenceKey, wantsFullscreen ? "on" : "off"); } catch {}
