@@ -1,6 +1,6 @@
 "use strict";
 // Change BUILD whenever any shell file changes. Paths are relative to this Pages project.
-const BUILD = "2.27.02-eto-tolko-nachalo-20270101";
+const BUILD = "2.27.03-telegram-catalog-refresh-20270101";
 const PREFIX = "madenmusic:" + encodeURIComponent(self.registration.scope) + ":";
 const SHELL = PREFIX + "shell:" + BUILD;
 const MEDIA = PREFIX + "assets:v1";
@@ -14,7 +14,9 @@ self.addEventListener("install", event => {
         const entries = [];
         for(const path of CORE){
             const url = absolute(path);
-            const response = await fetch(new Request(url, {cache: "reload"}));
+            const versioned = new URL(url);
+            versioned.searchParams.set("v", BUILD);
+            const response = await fetch(new Request(versioned.href, {cache: "reload"}));
             if(!response.ok || response.type === "opaque") throw new Error("Missing shell: " + path);
             entries.push([url, new Response(await response.arrayBuffer(), {status: response.status, headers: response.headers})]);
         }
@@ -139,12 +141,12 @@ self.addEventListener("fetch", event => {
         // Каталог песен и тексты всегда пытаемся получить свежими.
         if(url.pathname.endsWith("/songs.js") || url.pathname.endsWith("/lyrics.js")){
             try{
-                const fresh = await fetch(
-                    new Request(request, { cache: "no-store" })
-                );
+                const freshURL = new URL(request.url);
+                freshURL.searchParams.set("md_catalog", String(Date.now()));
+                const fresh = await fetch(freshURL.href, {cache: "no-store", credentials: "same-origin"});
 
                 if(fresh.ok){
-                    await cache.put(key, fresh.clone());
+                    try { await cache.put(key, fresh.clone()); } catch {}
                     return fresh;
                 }
             }catch{}
