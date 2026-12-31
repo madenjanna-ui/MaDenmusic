@@ -116,6 +116,18 @@ const songs = [
         "cover": "covers/beyond-obvious.webp"
     },
     {
+        "id": 69,
+        "order": 6,
+        "title": "Это только начало",
+        "audio": "songs/Это только начало.mp3",
+        "style": "Atmospheric Psychedelic Alternative Rock",
+        "artist": "MaDen",
+        "album": "По ту сторону очевидного",
+        "release": "2027-01-01",
+        "available": true,
+        "cover": "covers/beyond-obvious.webp"
+    },
+    {
         "id": 57,
         "order": 1,
         "title": "Вне гравитации",
