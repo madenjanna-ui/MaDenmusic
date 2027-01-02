@@ -1,4 +1,4 @@
-// MD·music 2.26 — channel and opt-in private Telegram release notifications.
+// MD·music — Telegram release notifications and inline audio sharing.
 // Install in a SEPARATE, private spreadsheet. Never put the bot token in this file.
 const MD_BOT = "MDmusicapp_bot";
 const MD_CHANNEL = "@MaDenMusica";
@@ -72,7 +72,7 @@ function setupNotifications(){
     const me = mdRequire("getMe",{});
     if(String(me.username).toLowerCase() !== MD_BOT.toLowerCase()) throw new Error("Токен относится к другому боту.");
     const webhook = mdRequire("getWebhookInfo",{});
-    if(webhook.url) throw new Error("У бота уже настроен webhook. Не отключаю его автоматически.");
+    if(webhook.url && !mdOwnWebhook(webhook.url)) throw new Error("У бота уже настроен чужой webhook. Не отключаю его автоматически.");
     const member = mdRequire("getChatMember",{chat_id:MD_CHANNEL,user_id:me.id});
     if(member.status !== "administrator" && member.status !== "creator") throw new Error("Добавьте бота администратором канала.");
     if(member.status === "administrator" && !member.can_post_messages) throw new Error("Выдайте боту право публиковать сообщения.");
@@ -98,12 +98,7 @@ function mdSetSubscriber(sheet, id, active){
   if(index >= 0) sheet.getRange(index+2,2,1,2).setValues([[active,new Date()]]);
   else sheet.appendRow([id,active,new Date()]);
 }
-function mdPoll(subscribers){
-  const p = mdProps();
-  const updates = mdRequire("getUpdates",{
-    offset:Number(p.getProperty("MD_UPDATE_OFFSET") || 0),limit:100,timeout:0,allowed_updates:["message"]
-  });
-  for(const update of updates){
+function mdHandleMessage(update,subscribers){
     const m=update.message;
     if(m && m.chat && m.chat.type==="private" && typeof m.text==="string"){
       const id=String(m.chat.id);
@@ -122,9 +117,15 @@ function mdPoll(subscribers){
         try { mdApi("sendMessage",{chat_id:id,text:reply,reply_markup:{inline_keyboard:[[{text:"🎧 Открыть MD·music",url:"https://t.me/"+MD_BOT+"?startapp"}]]}}); } catch(e) {}
       }
     }
+}
+function mdPoll(subscribers){
+  const p=mdProps();
+  const updates=mdRequire("getUpdates",{offset:Number(p.getProperty("MD_UPDATE_OFFSET")||0),limit:100,timeout:0,allowed_updates:["message"]});
+  for(const update of updates){
+    mdHandleMessage(update,subscribers);
     p.setProperty("MD_UPDATE_OFFSET",String(update.update_id+1));
   }
-  return updates.length < 100;
+  return updates.length<100;
 }
 function mdEnqueue(book){
   const releases=mdSheet(book,"releases"), deliveries=mdSheet(book,"delivery"), subscribers=mdSheet(book,"subscribers");
@@ -183,8 +184,115 @@ function checkNotifications(){
   if(!lock.tryLock(1000)) return;
   try{
     const book=mdBook();
-    if(!mdPoll(mdSheet(book,"subscribers"))) return; // drain pending opt-outs first
+    if(mdProps().getProperty("MD_UPDATE_MODE")!=="webhook" && !mdPoll(mdSheet(book,"subscribers"))) return; // drain pending opt-outs first
     mdEnqueue(book);
     mdDeliver(book);
   } finally {lock.releaseLock();}
+}
+
+/* Inline audio: public catalog only. No user/query history is recorded. */
+function mdSearchWords(value){
+  return String(value||"").normalize("NFC").toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+function mdInlineCatalog(){
+  const cache=CacheService.getScriptCache();
+  const key="md-inline-catalog-v1";
+  try { const saved=cache.get(key); if(saved) return JSON.parse(saved); } catch(e) {}
+  const tracks=mdCatalog().filter(s=>/^songs\/[^/]+\.mp3$/i.test(s.audio)).map(s=>({id:s.id,title:s.title,artist:s.artist||"MaDen",album:s.album||"",audio:s.audio,release:s.release||"",style:s.style||""}));
+  try {cache.put(key,JSON.stringify(tracks),90);} catch(e) {}
+  return tracks;
+}
+function mdInlineResults(query,offset,tracks){
+  const words=mdSearchWords(query).split(" ").filter(Boolean);
+  const filtered=tracks.filter(s=>{
+    const hay=mdSearchWords([s.title,s.artist,s.album,s.style].join(" "));
+    return words.every(w=>hay.includes(w));
+  }).sort((a,b)=>{
+    const q=words.join(" ");
+    const rank=s=>!q?0:mdSearchWords(s.title)===q?3:mdSearchWords(s.title).startsWith(q)?2:mdSearchWords(s.title).includes(q)?1:0;
+    return rank(b)-rank(a)||String(b.release).localeCompare(String(a.release))||b.id-a.id;
+  });
+  const from=/^\d{1,5}$/.test(String(offset||""))?Number(offset):0;
+  const results=filtered.slice(from,from+25).map(s=>({
+    type:"audio",id:"track_"+s.id,audio_url:MD_SITE+s.audio.split("/").map(encodeURIComponent).join("/"),
+    title:s.title,performer:s.artist,caption:s.album? "Альбом: "+s.album : "MD·music",
+    reply_markup:{inline_keyboard:[[{text:"🎧 Открыть в MD·music",url:"https://t.me/"+MD_BOT+"?startapp=track_"+s.id}]]}
+  }));
+  return {results,next_offset:from+25<filtered.length?String(from+25):""};
+}
+function mdAnswerInline(q){
+  let answer;
+  try { answer=mdInlineResults(q.query,q.offset,mdInlineCatalog()); }
+  catch(e){ answer={results:[],next_offset:""}; }
+  mdApi("answerInlineQuery",{inline_query_id:q.id,results:answer.results,next_offset:answer.next_offset,cache_time:answer.results.length?15:0,is_personal:false});
+}
+function mdOwnWebhook(url){
+  const key=mdProps().getProperty("MD_WEBHOOK_KEY");
+  return !!key && String(url||"").endsWith("?mdkey="+encodeURIComponent(key));
+}
+function doGet(){return HtmlService.createHtmlOutput("MDmusic-inline-v1");}
+function doPost(e){
+  const ok=()=>HtmlService.createHtmlOutput("OK");
+  const key=mdProps().getProperty("MD_WEBHOOK_KEY");
+  if(!key || !e || !e.parameter || e.parameter.mdkey!==key || !e.postData) return ok();
+  let update;
+  try{update=JSON.parse(e.postData.contents);}catch(err){return ok();}
+  if(!update || !Number.isSafeInteger(update.update_id)) return ok();
+  if(update.inline_query && typeof update.inline_query.id==="string"){
+    mdAnswerInline(update.inline_query);
+    return ok();
+  }
+  if(update.message && update.message.chat && update.message.chat.type==="private"){
+    const lock=LockService.getScriptLock(); lock.waitLock(15000);
+    try{
+      const cache=CacheService.getScriptCache(), cacheKey="md-webhook-msg-"+update.update_id;
+      if(!cache.get(cacheKey)){
+        mdHandleMessage(update,mdSheet(mdBook(),"subscribers"));
+        cache.put(cacheKey,"1",21600);
+      }
+    }finally{lock.releaseLock();}
+  }
+  return ok();
+}
+function setupInlineWebhook(){
+  const lock=LockService.getScriptLock(); lock.waitLock(15000);
+  try{
+    const p=mdProps();
+    mdBook(); // existing notifications sheet must be configured first
+    const me=mdRequire("getMe",{});
+    if(String(me.username).toLowerCase()!==MD_BOT.toLowerCase()) throw new Error("Токен относится к другому боту.");
+    if(!me.supports_inline_queries) throw new Error("Сначала включите /setinline у @BotFather.");
+    const service=ScriptApp.getService().getUrl();
+    if(!service || !/\/exec$/.test(service)) throw new Error("Сначала разверните веб-приложение (доступ: Все).");
+    const probe=UrlFetchApp.fetch(service,{muteHttpExceptions:true,followRedirects:true});
+    if(probe.getResponseCode()!==200 || !probe.getContentText().includes("MDmusic-inline-v1")) throw new Error("Опубликуйте новую версию веб-приложения с доступом для всех.");
+    const info=mdRequire("getWebhookInfo",{});
+    if(info.url && !mdOwnWebhook(info.url)) throw new Error("У бота уже настроен другой webhook. Не заменяю его.");
+    if(!info.url){
+      const sheet=mdSheet(mdBook(),"subscribers");
+      if(!mdPoll(sheet)) throw new Error("Есть очередь входящих сообщений. Повторите запуск после её обработки.");
+    }
+    let key=p.getProperty("MD_WEBHOOK_KEY");
+    if(!key){key=Utilities.getUuid().replace(/-/g,"")+Utilities.getUuid().replace(/-/g,"");p.setProperty("MD_WEBHOOK_KEY",key);}
+    // Pause polling before switching; if Telegram returns an uncertain error, rerun setup or rollback.
+    p.setProperty("MD_UPDATE_MODE","webhook");
+    mdRequire("setWebhook",{url:service+"?mdkey="+encodeURIComponent(key),allowed_updates:["message","inline_query"],drop_pending_updates:false,max_connections:1});
+    Logger.log("Inline-режим настроен. Проверьте @"+MD_BOT+" в любом чате.");
+  }finally{lock.releaseLock();}
+}
+function checkInlineStatus(){
+  const r=mdRequire("getWebhookInfo",{});
+  const me=mdRequire("getMe",{});
+  Logger.log(JSON.stringify({inlineEnabled:me.supports_inline_queries===true,webhookConfigured:!!r.url,ownWebhook:mdOwnWebhook(r.url),pendingUpdates:r.pending_update_count||0,lastError:r.last_error_date?String(r.last_error_message||"").replace(/https?:\/\/\S+/g,"[url]"):""}));
+}
+function disableInlineWebhook(){
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const r=mdRequire("getWebhookInfo",{});
+    if(r.url&&!mdOwnWebhook(r.url)) throw new Error("Не отключаю чужой webhook.");
+    if(r.url) mdRequire("deleteWebhook",{drop_pending_updates:false});
+    mdProps().deleteProperty("MD_UPDATE_MODE");
+    mdProps().deleteProperty("MD_UPDATE_OFFSET");
+    Logger.log("Возвращён режим опроса уведомлений.");
+  }finally{lock.releaseLock();}
 }
